@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~
 import { Checkbox } from "~/ui/components/ui/checkbox"
 import { Badge } from "~/ui/components/ui/badge"
 import { Shield, ArrowLeft, Mail, Phone, Key, User, Building } from "lucide-react"
-import Link from "next/link"
+import {Link} from "~/ui/components/link"
 
 export default function RegisterPage() {
   const [step, setStep] = useState(1)
@@ -57,6 +57,23 @@ export default function RegisterPage() {
     "UTC+9 (JST)",
   ]
 
+  const methods = [
+
+    {
+      icon: <Mail className="h-5 w-5" />,
+      label: <span>Email & Password</span>, name: "email",
+      enabled: true
+    },
+    {
+      icon: <Phone className="h-5 w-5" />,
+      label: <span>Phone & OTP</span>, name: "phoone"
+    },
+    {
+      icon: <Key className="h-5 w-5" />,
+      label: <span>API Key</span>, name: "api"
+    },
+
+  ]
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-md">
@@ -117,30 +134,18 @@ export default function RegisterPage() {
                 <div>
                   <Label className="text-base font-medium font-space-grotesk mb-4 block">Authentication Method</Label>
                   <div className="space-y-3">
-                    <Button
-                      variant={authMethod === "email" ? "default" : "outline"}
-                      className="w-full justify-start space-x-3"
-                      onClick={() => setAuthMethod("email")}
-                    >
-                      <Mail className="h-5 w-5" />
-                      <span>Email & Password</span>
-                    </Button>
-                    <Button
-                      variant={authMethod === "phone" ? "default" : "outline"}
-                      className="w-full justify-start space-x-3"
-                      onClick={() => setAuthMethod("phone")}
-                    >
-                      <Phone className="h-5 w-5" />
-                      <span>Phone & OTP</span>
-                    </Button>
-                    <Button
-                      variant={authMethod === "api" ? "default" : "outline"}
-                      className="w-full justify-start space-x-3"
-                      onClick={() => setAuthMethod("api")}
-                    >
-                      <Key className="h-5 w-5" />
-                      <span>API Key (Enterprise)</span>
-                    </Button>
+
+                    {methods.filter(d => d.enabled).map(method => (
+                      <Button
+                        variant={authMethod === method.name ? "default" : "outline"}
+                        className="w-full justify-start space-x-3"
+                        onClick={() => setAuthMethod(method.name as any)}
+                      >
+                        {method.icon}
+                        {method.label}
+                      </Button>
+                    ))
+                    }
                   </div>
                 </div>
 

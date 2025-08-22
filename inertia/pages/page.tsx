@@ -2,42 +2,25 @@ import { Button } from "~/ui/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/ui/components/ui/card"
 import { Badge } from "~/ui/components/ui/badge"
 import { Shield, Users, CreditCard, Brain, ArrowRight, CheckCircle, Clock, Globe } from "lucide-react"
+import { Head } from '@inertiajs/react'
+import { Header } from "~/ui/components/header"
+import CTASection from "~/ui/organism/cta-section"
+import PricingSection from "~/ui/organism/pricing-section"
 
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-background">
+      <Head title="Rateme.ng - Employee Verification Platform" />
+
+{/* <HeroSection /> */}
       {/* Header */}
       <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <Shield className="h-8 w-8 text-primary" />
-            <h1 className="text-2xl font-bold font-space-grotesk text-foreground">Rateme.ng</h1>
-          </div>
-          <nav className="hidden md:flex items-center space-x-6">
-            <a href="/features" className="text-muted-foreground hover:text-foreground transition-colors">
-              Features
-            </a>
-            <a href="/pricing" className="text-muted-foreground hover:text-foreground transition-colors">
-              Pricing
-            </a>
-            <a href="/about" className="text-muted-foreground hover:text-foreground transition-colors">
-              About
-            </a>
-          </nav>
-          <div className="flex items-center space-x-3">
-            <Button variant="ghost" asChild>
-              <a href="/auth/login">Sign In</a>
-            </Button>
-            <Button asChild>
-              <a href="/auth/register">Get Started</a>
-            </Button>
-          </div>
-        </div>
+        <Header />
       </header>
+      <section className=" bg-gradient-to-tr from-primary/10 to-primary/8 h-[6rem] w-full mt-[-6rem]" />
 
-      <section className="py-20 px-4 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/10" />
-        <div className="container mx-auto relative">
+      <section className="py-20 px-4 relative overflow-hidden  bg-gradient-to-tr from-primary/10 to-primary/8">
+        <div className="max-w-7xl mx-auto container mx-auto relative">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div className="text-left">
               <Badge variant="secondary" className="mb-6 bg-primary/10 text-primary border-primary/20">
@@ -52,14 +35,14 @@ export default function HomePage() {
                 monitoring tools.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 mb-8">
-                <Button size="lg" className="text-lg px-8 bg-primary hover:bg-primary/90" asChild>
                   <a href="/auth/register">
+                <Button size="lg" className="text-lg px-8 w-78">
                     Get Started <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
                   </a>
-                </Button>
-                <Button size="lg" variant="outline" className="text-lg px-8 bg-transparent" asChild>
+                {/* <Button size="lg" variant="outline" className="text-lg px-8 bg-transparent" asChild>
                   <a href="/demo">View Demo</a>
-                </Button>
+                </Button> */}
               </div>
               <div className="flex items-center gap-8 text-sm text-muted-foreground">
                 <div className="flex items-center gap-2">
@@ -106,7 +89,7 @@ export default function HomePage() {
       </section>
 
       <section className="py-16 px-4 bg-muted/30">
-        <div className="container mx-auto">
+        <div className="container max-w-7xl mx-auto mx-auto">
           <div className="grid md:grid-cols-3 gap-8 text-center">
             <div>
               <div className="text-4xl font-bold text-primary mb-2">5k+</div>
@@ -125,7 +108,7 @@ export default function HomePage() {
       </section>
 
       <section className="py-20 px-4">
-        <div className="container mx-auto">
+        <div className="container max-w-7xl mx-auto mx-auto">
           <div className="text-center mb-16">
             <Badge variant="outline" className="mb-4">
               Features
@@ -179,7 +162,7 @@ export default function HomePage() {
       </section>
 
       <section className="py-20 px-4 bg-primary text-primary-foreground">
-        <div className="container mx-auto">
+        <div className="container max-w-7xl mx-auto mx-auto">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
               <Badge variant="secondary" className="mb-6 bg-white/20 text-white border-white/30">
@@ -191,7 +174,7 @@ export default function HomePage() {
                 risks.
               </p>
               <div className="flex items-center gap-4">
-                <Button variant="secondary" size="lg">
+                <Button variant="outline" size="lg">
                   Get Started Today
                 </Button>
                 <Button variant="ghost" size="lg" className="text-white hover:bg-white/10">
@@ -221,78 +204,11 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="py-20 px-4">
-        <div className="container mx-auto text-center">
-          <Badge variant="outline" className="mb-4">
-            Pricing
-          </Badge>
-          <h3 className="text-4xl font-bold font-space-grotesk mb-6">Ready to level up your verification process?</h3>
-          <p className="text-lg text-muted-foreground mb-12 max-w-2xl mx-auto">
-            Choose the plan that works best for your business needs.
-          </p>
-
-          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            <Card className="border-border p-8 text-left">
-              <div className="mb-6">
-                <h4 className="text-2xl font-bold font-space-grotesk mb-2">Plus</h4>
-                <div className="text-3xl font-bold">
-                  ₦2.99<span className="text-lg text-muted-foreground">/month</span>
-                </div>
-              </div>
-              <ul className="space-y-3 mb-8">
-                <li className="flex items-center">
-                  <CheckCircle className="h-5 w-5 text-primary mr-3" />
-                  <span>Up to 100 verifications</span>
-                </li>
-                <li className="flex items-center">
-                  <CheckCircle className="h-5 w-5 text-primary mr-3" />
-                  <span>Basic timezone analysis</span>
-                </li>
-                <li className="flex items-center">
-                  <CheckCircle className="h-5 w-5 text-primary mr-3" />
-                  <span>Email alerts</span>
-                </li>
-              </ul>
-              <Button variant="outline" className="w-full bg-transparent">
-                Choose Plan →
-              </Button>
-            </Card>
-
-            <Card className="border-primary bg-primary/5 p-8 text-left relative">
-              <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary">Most Popular</Badge>
-              <div className="mb-6">
-                <h4 className="text-2xl font-bold font-space-grotesk mb-2">Premium</h4>
-                <div className="text-3xl font-bold">
-                  ₦6.99<span className="text-lg text-muted-foreground">/month</span>
-                </div>
-              </div>
-              <ul className="space-y-3 mb-8">
-                <li className="flex items-center">
-                  <CheckCircle className="h-5 w-5 text-primary mr-3" />
-                  <span>Unlimited verifications</span>
-                </li>
-                <li className="flex items-center">
-                  <CheckCircle className="h-5 w-5 text-primary mr-3" />
-                  <span>AI-powered insights</span>
-                </li>
-                <li className="flex items-center">
-                  <CheckCircle className="h-5 w-5 text-primary mr-3" />
-                  <span>Multi-channel alerts</span>
-                </li>
-                <li className="flex items-center">
-                  <CheckCircle className="h-5 w-5 text-primary mr-3" />
-                  <span>API access</span>
-                </li>
-              </ul>
-              <Button className="w-full">Choose Plan →</Button>
-            </Card>
-          </div>
-        </div>
-      </section>
+      {/* <PricingSection /> */}
 
       {/* Features Grid */}
-      <section className="py-20 px-4 bg-muted/30">
-        <div className="container mx-auto">
+      <section className="py-20 px-4 bg-muted/30" id="features-section">
+        <div className="container max-w-7xl mx-auto mx-auto">
           <div className="text-center mb-16">
             <h3 className="text-3xl md:text-4xl font-bold font-space-grotesk text-foreground mb-4">
               Complete Verification Solution
@@ -451,26 +367,11 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-20 px-4">
-        <div className="container mx-auto text-center">
-          <h3 className="text-3xl md:text-4xl font-bold font-space-grotesk text-foreground mb-4">
-            Ready to Start Verifying?
-          </h3>
-          <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto font-dm-sans">
-            Join hundreds of companies already using Rateme.ng to ensure workforce integrity.
-          </p>
-          <Button size="lg" className="text-lg px-8" asChild>
-            <a href="/auth/register">
-              Get Started Today <ArrowRight className="ml-2 h-5 w-5" />
-            </a>
-          </Button>
-        </div>
-      </section>
+      <CTASection />
 
       {/* Footer */}
       <footer className="border-t border-border bg-muted/30 py-12 px-4">
-        <div className="container mx-auto">
+        <div className="container max-w-7xl mx-auto mx-auto">
           <div className="grid md:grid-cols-4 gap-8">
             <div>
               <div className="flex items-center space-x-2 mb-4">

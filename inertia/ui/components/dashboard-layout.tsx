@@ -29,7 +29,7 @@ import {
   UserCheck,
   BarChart3,
 } from "lucide-react"
-import Link from "next/link"
+import {Link} from "~/ui/components/link"
 import { usePathname } from "next/navigation"
 import { cn } from "~/ui/lib/utils"
 

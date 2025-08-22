@@ -12,13 +12,23 @@ import router from '@adonisjs/core/services/router'
 import { middleware } from './kernel.js'
 import AuthMiddleware from '#middleware/auth_middleware'
 import IsAdminMiddleware from '#middleware/is_admin_middleware'
-router.on('/').renderInertia('home')
+
+router.group(() => {
+	router.on('/').renderInertia('page')
+	// router.on('/dashboard').renderInertia('dashboard/page')
+
+	// router.group(() => {
+	// 	router.on('/register').renderInertia('auth/register/page')
+	// 	router.on('/login').renderInertia('auth/login/page')
+	// }).prefix('auth')
+})
 
 // Auth
 router.group(() => {
+
 	router.post('register', '#controllers/auth_controller.register')
 	router.post('login', '#controllers/auth_controller.login')
-						router.get('me', '#controllers/auth_controller.me').use(middleware.auth())
+	router.get('me', '#controllers/auth_controller.me').use(middleware.auth())
 }).prefix('auth')
 
 // Employee
@@ -54,9 +64,16 @@ router.group(() => {
 	router.put(':id/read', '#controllers/alert_controller.markRead')
 }).prefix('alerts').use(middleware.auth())
 
-// Admin
-router.group(() => {
-	router.get('configs', '#controllers/admin_controller.configs')
-	router.put('configs/:id', '#controllers/admin_controller.updateConfig')
-}).prefix('admin').use([middleware.auth(), middleware.isAdmin()])
+
+// Catch-all GET route for Inertia pages
+router.get('*', async ({ request, inertia }) => {
+	try {
+		// Remove leading slash and trailing slash if present
+	let path = request.url().replace(/^\//, '').replace(/\/$/, '')
+	if (!path) path = 'page' // fallback for root
+	return await inertia.render(`${path}/page`)
+	} catch(e){
+	return await inertia.render(`errors/not_found`)
+	}
+})
 
