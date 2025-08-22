@@ -11,7 +11,20 @@
     "test": "node ace test",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db": "yarn migration; yarn seed",
+    "db:fresh": "echo 'Clearing DB' & node ace migration:fresh && echo 'seeding database' && node ace db:seed",
+    "db:make": "node ace make:migration",
+    "db:model": "node ace make:model",
+    "db:make:seed": "node ace make:seed",
+    "db:seed": "node ace make:seeder",
+    "model": "node ace make:model",
+    "controller": "npm run ctrl",
+    "ctrl": "node ace make:controller",
+    "migration": "echo 'running migration' && node ace migration:run",
+    "db:rollback": "echo 'running rollback' && node ace migration:rollback",
+    "db:back": "echo 'running rollback' && node ace migration:rollback",
+    "seed": "echo 'running seed' | node ace db:seed"
   },
   "imports": {
     "#controllers/*": "./app/controllers/*.js",

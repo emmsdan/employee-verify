@@ -3,4 +3,201 @@ info:
   title: Rateme.ng API
   version: 1.0.0
 paths:
-  # TODO: Document all endpoints and payloads
+  /auth/register:
+    post:
+      summary: Register user
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string }
+                password: { type: string }
+                role: { type: string, enum: [employer, employee] }
+      responses:
+        '201': { description: User created, content: { application/json: { schema: { type: object } } } }
+
+  /auth/login:
+    post:
+      summary: Login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string }
+                password: { type: string }
+      responses:
+        '200': { description: Auth token, content: { application/json: { schema: { type: object, properties: { token: { type: string } } } } } }
+
+  /auth/verify-otp:
+    post:
+      summary: Verify OTP
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string }
+                otp: { type: string }
+      responses:
+        '200': { description: Account verified }
+
+  /employee/onboard:
+    post:
+      summary: Employee onboarding
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                full_name: { type: string }
+                national_id_hash: { type: string }
+                id_type: { type: string }
+                id_country: { type: string }
+                photo_url: { type: string }
+      responses:
+        '201': { description: Employee onboarded }
+
+  /employee/settings/detection-window:
+    put:
+      summary: Set detection window
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                days: { type: integer }
+      responses:
+        '200': { description: Detection window set }
+
+  /verification/request:
+    post:
+      summary: Request verification
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                employee_id: { type: integer }
+      responses:
+        '201': { description: Verification requested }
+
+  /verification/{id}/status:
+    get:
+      summary: Check verification status
+      parameters:
+        - in: path
+          name: id
+          schema: { type: integer }
+      responses:
+        '200': { description: Verification status }
+
+  /wallet/balance:
+    get:
+      summary: Get wallet balance
+      responses:
+        '200': { description: Wallet balance }
+
+  /wallet/topup:
+    post:
+      summary: Top up wallet
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount: { type: integer }
+      responses:
+        '200': { description: Wallet topped up }
+
+  /wallet/spend:
+    post:
+      summary: Spend credits
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount: { type: integer }
+                description: { type: string }
+      responses:
+        '200': { description: Credits spent }
+
+  /wallet/history:
+    get:
+      summary: Wallet transaction history
+      responses:
+        '200': { description: Transaction history }
+
+  /admin/configs:
+    get:
+      summary: Get admin configs
+      responses:
+        '200': { description: Admin configs }
+
+  /admin/configs/{id}:
+    put:
+      summary: Update admin config
+      parameters:
+        - in: path
+          name: id
+          schema: { type: integer }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                value: { type: string }
+      responses:
+        '200': { description: Config updated }
+
+  /admin/stats:
+    get:
+      summary: Get system stats
+      responses:
+        '200': { description: System stats }
+
+  /admin/suspend:
+    post:
+      summary: Suspend account
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId: { type: integer }
+                reason: { type: string }
+                until: { type: string, format: date-time }
+      responses:
+        '200': { description: Account suspended }
+
+  /admin/approve-verification/{id}:
+    post:
+      summary: Approve verification
+      parameters:
+        - in: path
+          name: id
+          schema: { type: integer }
+      responses:
+        '200': { description: Verification approved }
+
+  /admin/reject-verification/{id}:
+    post:
+      summary: Reject verification
+      parameters:
+        - in: path
+          name: id
+          schema: { type: integer }
+      responses:
+        '200': { description: Verification rejected }
