@@ -86,6 +86,11 @@ export default defineConfig({
         name: 'functional',
         timeout: 30000,
       },
+      {
+        files: ['tests/acceptance/**/*.spec(.ts|.js)'],
+        name: 'acceptance',
+        timeout: 30000,
+      },
     ],
     forceExit: false,
   },

@@ -54,6 +54,8 @@ new Ignitor(APP_ROOT, { importer: IMPORTER })
         teardown: runnerHooks.teardown.concat([() => app.terminate()]),
       },
     })
+
+run()
   })
   .run(() => run())
   .catch((error) => {
