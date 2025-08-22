@@ -32,7 +32,9 @@ export default function LoginPage() {
     },
     {
       icon: <Key className="h-5 w-5" />,
-      label: <span>API Key</span>, name: "api"
+      label: <span>API Pass</span>, name: "api",
+      enabled: true
+
     },
 
   ]
@@ -68,7 +70,7 @@ export default function LoginPage() {
               <div className="space-y-3">
                 {methods.filter(d => d.enabled).map(method =>(
                   <Button
-                  variant={authMethod === method.name ? "default" : "outline"}
+                  variant={authMethod === method.name ? "background" : "outline"}
                   className="w-full justify-start space-x-3"
                   onClick={() => setAuthMethod(method.name as any)}
                 >
@@ -144,22 +146,22 @@ export default function LoginPage() {
             {authMethod === "api" && (
               <div className="space-y-4">
                 <div>
-                  <Label htmlFor="apiKey">API Key</Label>
+                  <Label htmlFor="apiKey">API Pass</Label>
                   <Input
                     id="apiKey"
                     type="password"
-                    placeholder="Enter your API key"
+                    placeholder="Enter your API Pass"
                     value={formData.apiKey}
                     onChange={(e) => setFormData((prev) => ({ ...prev, apiKey: e.target.value }))}
                   />
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  API keys are used for programmatic access and enterprise integrations.
+                  API Pass are used for programmatic access and enterprise integrations.
                 </p>
               </div>
             )}
 
-            <Button className="w-full" asChild>
+            <Button className="w-full" variant={'secondary'} asChild>
               <Link href="/dashboard">Sign In</Link>
             </Button>
           </CardContent>

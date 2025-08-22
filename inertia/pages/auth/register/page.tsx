@@ -70,7 +70,9 @@ export default function RegisterPage() {
     },
     {
       icon: <Key className="h-5 w-5" />,
-      label: <span>API Key</span>, name: "api"
+      label: <span>API Pass</span>, name: "api",
+      enabled: true
+
     },
 
   ]
@@ -113,7 +115,7 @@ export default function RegisterPage() {
                   <Label className="text-base font-medium font-space-grotesk mb-4 block">Select Your Role</Label>
                   <div className="grid grid-cols-2 gap-3">
                     <Button
-                      variant={role === "employer" ? "default" : "outline"}
+                      variant={role === "employer" ? "background" : "outline"}
                       className="h-20 flex-col space-y-2"
                       onClick={() => setRole("employer")}
                     >
@@ -121,7 +123,7 @@ export default function RegisterPage() {
                       <span>Employer</span>
                     </Button>
                     <Button
-                      variant={role === "employee" ? "default" : "outline"}
+                      variant={role === "employee" ? "background" : "outline"}
                       className="h-20 flex-col space-y-2"
                       onClick={() => setRole("employee")}
                     >
@@ -137,7 +139,7 @@ export default function RegisterPage() {
 
                     {methods.filter(d => d.enabled).map(method => (
                       <Button
-                        variant={authMethod === method.name ? "default" : "outline"}
+                        variant={authMethod === method.name ? "background" : "outline"}
                         className="w-full justify-start space-x-3"
                         onClick={() => setAuthMethod(method.name as any)}
                       >
@@ -149,7 +151,7 @@ export default function RegisterPage() {
                   </div>
                 </div>
 
-                <Button onClick={handleNext} className="w-full" disabled={!role}>
+                <Button onClick={handleNext} variant={'secondary'} className="w-full" disabled={!role}>
                   Continue
                 </Button>
               </div>
@@ -219,10 +221,10 @@ export default function RegisterPage() {
                 )}
 
                 <div className="flex space-x-3">
-                  <Button variant="outline" onClick={handleBack} className="flex-1 bg-transparent">
+                  <Button variant="ghost" onClick={handleBack} className="flex-1 bg-transparent">
                     Back
                   </Button>
-                  <Button onClick={handleNext} className="flex-1">
+                  <Button onClick={handleNext}  variant={'secondary'} className="flex-1">
                     Continue
                   </Button>
                 </div>
@@ -238,9 +240,10 @@ export default function RegisterPage() {
                       <Label>Employment Type</Label>
                       <Select
                         value={formData.employmentType}
+                        
                         onValueChange={(value) => setFormData((prev) => ({ ...prev, employmentType: value }))}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger className="w-full">
                           <SelectValue placeholder="Select employment type" />
                         </SelectTrigger>
                         <SelectContent>
@@ -323,7 +326,7 @@ export default function RegisterPage() {
                   <Button variant="outline" onClick={handleBack} className="flex-1 bg-transparent">
                     Back
                   </Button>
-                  <Button className="flex-1" disabled={!formData.acceptTerms}>
+                  <Button className="flex-1" variant={'secondary'} disabled={!formData.acceptTerms}>
                     Create Account
                   </Button>
                 </div>
