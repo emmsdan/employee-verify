@@ -1,24 +1,16 @@
-import { DateTime } from 'luxon'
-import hash from '@adonisjs/core/services/hash'
-import { compose } from '@adonisjs/core/helpers'
 import { BaseModel, column, hasMany, hasOne } from '@adonisjs/lucid/orm'
-import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 import type { HasMany, HasOne } from '@adonisjs/lucid/types/relations'
 import Alert from './alert.js'
 import Employment from './employment.js'
 import Wallet from './wallet.js'
+import { DateTime } from 'luxon'
 
-const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
-  uids: ['email'],
-  passwordColumnName: 'password',
-})
-
-export default class User extends compose(BaseModel, AuthFinder) {
+export default class User extends BaseModel {
   @column({ isPrimary: true })
   declare id: number
 
   @column()
-  declare name: string | null
+  declare name: string
 
   @column()
   declare email: string
@@ -26,17 +18,26 @@ export default class User extends compose(BaseModel, AuthFinder) {
   @column({ serializeAs: null })
   declare password: string
 
+  @column()
+  declare role: 'admin' | 'employer' | 'employee'
+
+  @column()
+  declare companyId?: number
+
+  @column()
+  declare detectionWindowDays: number
+
+  @column()
+  declare notifyOnVerification: boolean
+
+  @column()
+  declare profileVisible: boolean
+
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
 
   @column.dateTime({ autoCreate: true, autoUpdate: true })
-  declare updatedAt: DateTime | null
-
-  @column()
-  declare nationalId: string // unique identifier
-
-  @column()
-  declare nationalType: string // unique identifier
+  declare updatedAt: DateTime
 
   @hasMany(() => Employment)
   declare employments: HasMany<typeof Employment>

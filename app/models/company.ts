@@ -3,7 +3,7 @@ import Alert from './alert.js'
 import Employment from './employment.js'
 import Wallet from './wallet.js'
 import type { HasMany, HasOne } from '@adonisjs/lucid/types/relations'
-
+import { DateTime } from 'luxon'
 
 export default class Company extends BaseModel {
   @column({ isPrimary: true })
@@ -13,10 +13,22 @@ export default class Company extends BaseModel {
   declare name: string
 
   @column()
-  declare registration_number: string
+  declare email: string
 
   @column()
-  declare email: string
+  declare password: string
+
+  @column()
+  declare industry?: string
+
+  @column()
+  declare freeTimezoneSlots: number
+
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
 
   @hasMany(() => Employment)
   declare employments: HasMany<typeof Employment>

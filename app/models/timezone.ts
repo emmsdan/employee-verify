@@ -1,20 +1,36 @@
 import { BaseModel, column, belongsTo } from '@adonisjs/lucid/orm'
-import Employment from './employment.js'
+import Company from './company.js'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
+import { DateTime } from 'luxon'
 
 export default class Timezone extends BaseModel {
   @column({ isPrimary: true })
   declare id: number
 
   @column()
-  declare employmentId: number
+  declare companyId: number
 
   @column()
   declare timezone: string
 
   @column()
-  declare workingHours: string
+  declare workStart?: string
 
-  @belongsTo(() => Employment)
-  declare employment: BelongsTo<typeof Employment>
+  @column()
+  declare workEnd?: string
+
+  @column()
+  declare employmentTypeDefault: 'fulltime' | 'parttime'
+
+  @column()
+  declare isPaidSlot: boolean
+
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+
+  @belongsTo(() => Company)
+  declare company: BelongsTo<typeof Company>
 }

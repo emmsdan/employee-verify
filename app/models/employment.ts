@@ -1,39 +1,54 @@
-import { BaseModel, column, belongsTo, hasMany } from '@adonisjs/lucid/orm'
 
-import Timezone from './timezone.js'
-import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
-import { DateTime } from 'luxon'
+import { BaseModel, column, belongsTo } from '@adonisjs/lucid/orm'
 import Company from './company.js'
-import User from './user.js'
+import Employee from './employee.js'
+import Timezone from './timezone.js'
+import type { BelongsTo } from '@adonisjs/lucid/types/relations'
+import { DateTime } from 'luxon'
 
 export default class Employment extends BaseModel {
   @column({ isPrimary: true })
   declare id: number
 
   @column()
-  declare userId: number
-
-  @column()
   declare companyId: number
 
   @column()
-  declare type: 'fulltime' | 'parttime'
+  declare employeeId: number
 
   @column()
   declare status: 'active' | 'terminated'
 
-  @column.dateTime({ autoCreate: false })
+  @column.date({ autoCreate: false })
   declare startDate: DateTime
 
-  @column.dateTime({ autoCreate: false })
+  @column.date({ autoCreate: false })
   declare endDate?: DateTime
 
-  @belongsTo(() => User)
-  declare user: BelongsTo<typeof User>
+  @column()
+  declare jobType: 'fulltime' | 'parttime'
+
+  @column()
+  declare companyTimezoneId?: number
+
+  @column()
+  declare isVerified: boolean
+
+  @column.dateTime()
+  declare verifiedAt?: DateTime
+
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
 
   @belongsTo(() => Company)
   declare company: BelongsTo<typeof Company>
 
-  @hasMany(() => Timezone)
-  declare timezones: HasMany<typeof Timezone>
+  @belongsTo(() => Employee)
+  declare employee: BelongsTo<typeof Employee>
+
+  @belongsTo(() => Timezone, { foreignKey: 'companyTimezoneId' })
+  declare timezone: BelongsTo<typeof Timezone>
 }
