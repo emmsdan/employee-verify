@@ -1,3 +1,4 @@
+
 import Wallet from '#models/wallet'
 import CreditTransaction from '#models/credit_transaction'
 import type { HttpContext } from '@adonisjs/core/http'
@@ -21,11 +22,11 @@ export default class WalletController {
     return wallet
   }
 
-  async spend({ request, auth }: HttpContext) {
+  async spend({ request, auth, response }: HttpContext) {
     const wallet = await Wallet.findByOrFail('owner_id', auth.user!.id)
     const amount = request.input('amount')
     if (wallet.balance < amount) {
-      return { error: 'Insufficient credits' }
+      return response.paymentRequired({ error: 'Insufficient credits' })
     }
     wallet.balance -= amount
     await wallet.save()
@@ -36,5 +37,10 @@ export default class WalletController {
       reference: request.input('description', 'Service charge'),
     })
     return wallet
+  }
+
+  async history({ auth }: HttpContext) {
+    const wallet = await Wallet.findByOrFail('owner_id', auth.user!.id)
+    return await CreditTransaction.query().where('wallet_id', wallet.id).orderBy('created_at', 'desc')
   }
 }

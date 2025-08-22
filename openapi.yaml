@@ -1,0 +1,6 @@
+openapi: 3.0.0
+info:
+  title: Rateme.ng API
+  version: 1.0.0
+paths:
+  # TODO: Document all endpoints and payloads

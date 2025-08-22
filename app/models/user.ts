@@ -18,8 +18,12 @@ export default class User extends BaseModel {
   @column({ serializeAs: null })
   declare password: string
 
+
   @column()
   declare role: 'admin' | 'employer' | 'employee'
+
+  @column()
+  declare active: boolean
 
   @column()
   declare companyId?: number
