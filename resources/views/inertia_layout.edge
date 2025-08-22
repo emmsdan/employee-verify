@@ -3,9 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rateme.ng - Employee Verification Platform</title>
+    {{--  <title>Rateme.ng - Employee Verification Platform</title>  --}}
     <meta name="description" content="Professional employee verification and job monitoring platform">
-    <meta name="generator" content="v0.app">
     
     
   <link rel="preconnect" href="https://fonts.bunny.net">
@@ -34,8 +33,7 @@
   @stack('dumper')
   @viteReactRefresh()
   @inertiaHead()
-  @vite(['inertia/css/app.css', 'resources/css/globals.css', 'resources/css/app.css'])
-  @vite(['inertia/app/app.tsx', `inertia/pages/${page.component}.tsx`])
+  @vite(['resources/css/app.css', 'inertia/app/app.tsx', `inertia/pages/${page.component}.tsx`])
 </head>
 
 <body class="min-h-screen w-screen font-sans">

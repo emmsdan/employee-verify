@@ -4,7 +4,7 @@ import HomePage from '~/ui/app/page'
 export default function Home() {
   return (
     <>
-      <Head title="Homepage" />
+      <Head title="Rateme.ng - Employee Verification Platform" />
       <HomePage />
     </>
   )
