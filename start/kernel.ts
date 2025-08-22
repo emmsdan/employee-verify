@@ -27,7 +27,8 @@ server.use([
   () => import('@adonisjs/static/static_middleware'),
   () => import('@adonisjs/cors/cors_middleware'),
   () => import('@adonisjs/vite/vite_middleware'),
-  () => import('@adonisjs/inertia/inertia_middleware')
+  () => import('@adonisjs/inertia/inertia_middleware'),
+  () => import('#middleware/rate_limit_lite'), // global light rate limiter
 ])
 
 /**
@@ -47,5 +48,12 @@ router.use([
  */
 export const middleware = router.named({
   guest: () => import('#middleware/guest_middleware'),
-  auth: () => import('#middleware/auth_middleware')
+  auth: () => import('#middleware/auth_middleware'),
+  isAdmin: () => import('#middleware/is_admin_middleware'),
+  apikeyOrAuth: () => import('#middleware/api_key_or_auth'),
+  resolveCompany: () => import('#middleware/resolve_company'),
+  employerOnly: () => import('#middleware/ensure_role').then((mod) => ({ default: mod.default(['employer', 'admin']) })),
+  employeeOnly: () => import('#middleware/ensure_role').then((mod) => ({ default: mod.default(['employee']) })),
+  needs1Credit: () => import('#middleware/ensure_credits').then((mod) => ({ default: mod.default(1) })),
+  needs2Credit: () => import('#middleware/ensure_credits').then((mod) => ({ default: mod.default(2) })),
 })
