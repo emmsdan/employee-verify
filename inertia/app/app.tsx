@@ -5,8 +5,9 @@ import '../css/app.css';
 import { hydrateRoot } from 'react-dom/client'
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from '@adonisjs/inertia/helpers'
+import RootLayout from '~/ui/app/layout';
 
-const appName = import.meta.env.VITE_APP_NAME || 'AdonisJS'
+const appName = import.meta.env.VITE_APP_NAME || 'ExployeeVerify'
 
 createInertiaApp({
   progress: { color: '#5468FF' },
@@ -21,8 +22,8 @@ createInertiaApp({
   },
 
   setup({ el, App, props }) {
-    
-    hydrateRoot(el, <App {...props} />)
-    
+
+    hydrateRoot(el, <RootLayout> <App {...props} /></RootLayout>)
+
   },
 });

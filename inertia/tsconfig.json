@@ -3,7 +3,17 @@
   "compilerOptions": {
     "baseUrl": ".",
     "module": "ESNext",
-    "jsx": "react-jsx",
+    "allowJs": true,
+    "target": "ES6",
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
     "paths": {
       "~/*": ["./*"],
     },
