@@ -1,6 +1,6 @@
-import { Button } from "~/ui/components/ui/button"
-import { Card } from "~/ui/components/ui/card"
-import { Badge } from "~/ui/components/ui/badge"
+import { Button } from "~/ui/atom/button"
+import { Card } from "~/ui/atom/card"
+import { Badge } from "~/ui/atom/badge"
 
 export default function PricingSection(){
     return (

@@ -1,5 +1,5 @@
 import React from "react"
-import { Button } from "~/ui/components/ui/button"
+import { Button } from "~/ui/atom/button"
 import { Header } from "~/ui/components/header"
 import {Link} from "~/ui/components/link"
 

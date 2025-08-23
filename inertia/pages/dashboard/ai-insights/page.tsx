@@ -1,11 +1,11 @@
 "use client"
 
 import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/ui/components/ui/card"
-import { Button } from "~/ui/components/ui/button"
-import { Badge } from "~/ui/components/ui/badge"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/ui/components/ui/tabs"
-import { Progress } from "~/ui/components/ui/progress"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/ui/atom/card"
+import { Button } from "~/ui/atom/button"
+import { Badge } from "~/ui/atom/badge"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/ui/atom/tabs"
+import { Progress } from "~/ui/atom/progress"
 import { Brain, TrendingUp, AlertTriangle, Shield, Users, Target, Zap, ChevronRight } from "lucide-react"
 import { DashboardLayout } from "~/ui/components/dashboard-layout"
 

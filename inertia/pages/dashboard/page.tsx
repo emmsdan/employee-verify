@@ -1,9 +1,9 @@
 "use client"
 
 import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/ui/components/ui/card"
-import { Button } from "~/ui/components/ui/button"
-import { Badge } from "~/ui/components/ui/badge"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/ui/atom/card"
+import { Button } from "~/ui/atom/button"
+import { Badge } from "~/ui/atom/badge"
 import { Users, CreditCard, Brain, Bell, Settings, Search, Plus, AlertTriangle, CheckCircle, Clock } from "lucide-react"
 import {Link} from "~/ui/components/link"
 import { DashboardLayout } from "~/ui/components/dashboard-layout"

@@ -9,7 +9,7 @@ import {
 import { DayButton, DayPicker, getDefaultClassNames } from "react-day-picker"
 
 import { cn } from "~/ui/lib/utils"
-import { Button, buttonVariants } from "~/ui/components/ui/button"
+import { Button, buttonVariants } from "~/ui/atom/button"
 
 function Calendar({
   className,

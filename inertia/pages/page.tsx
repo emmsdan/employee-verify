@@ -1,6 +1,6 @@
-import { Button } from "~/ui/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/ui/components/ui/card"
-import { Badge } from "~/ui/components/ui/badge"
+import { Button } from "~/ui/atom/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/ui/atom/card"
+import { Badge } from "~/ui/atom/badge"
 import { Shield, Users, CreditCard, Brain, ArrowRight, CheckCircle, Clock, Globe } from "lucide-react"
 import { Head } from '@inertiajs/react'
 import { Header } from "~/ui/components/header"

@@ -5,7 +5,16 @@ import Employment from './employment.js'
 import Wallet from './wallet.js'
 import { DateTime } from 'luxon'
 
-export default class User extends BaseModel {
+import hash from '@adonisjs/core/services/hash'
+import { compose } from '@adonisjs/core/helpers'
+import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
+
+const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
+  uids: ['email'],
+  passwordColumnName: 'password',
+})
+
+export default class User extends compose(BaseModel, AuthFinder) {
   @column({ isPrimary: true })
   declare id: number
 
@@ -17,7 +26,6 @@ export default class User extends BaseModel {
 
   @column({ serializeAs: null })
   declare password: string
-
 
   @column()
   declare role: 'admin' | 'employer' | 'employee'

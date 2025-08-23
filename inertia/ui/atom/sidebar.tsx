@@ -7,23 +7,23 @@ import { PanelLeftIcon } from "lucide-react"
 
 import { useIsMobile } from "~/ui/hooks/use-mobile"
 import { cn } from "~/ui/lib/utils"
-import { Button } from "~/ui/components/ui/button"
-import { Input } from "~/ui/components/ui/input"
-import { Separator } from "~/ui/components/ui/separator"
+import { Button } from "~/ui/atom/button"
+import { Input } from "~/ui/atom/input"
+import { Separator } from "~/ui/atom/separator"
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "~/ui/components/ui/sheet"
-import { Skeleton } from "~/ui/components/ui/skeleton"
+} from "~/ui/atom/sheet"
+import { Skeleton } from "~/ui/atom/skeleton"
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "~/ui/components/ui/tooltip"
+} from "~/ui/atom/tooltip"
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state"
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7

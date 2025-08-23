@@ -1,12 +1,12 @@
 "use client"
 
 import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/ui/components/ui/card"
-import { Button } from "~/ui/components/ui/button"
-import { Input } from "~/ui/components/ui/input"
-import { Label } from "~/ui/components/ui/label"
-import { Badge } from "~/ui/components/ui/badge"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/ui/components/ui/tabs"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/ui/atom/card"
+import { Button } from "~/ui/atom/button"
+import { Input } from "~/ui/atom/input"
+import { Label } from "~/ui/atom/label"
+import { Badge } from "~/ui/atom/badge"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/ui/atom/tabs"
 import { CreditCard, Plus, ArrowUpRight, ArrowDownRight, DollarSign, Wallet, History } from "lucide-react"
 import { DashboardLayout } from "~/ui/components/dashboard-layout"
 

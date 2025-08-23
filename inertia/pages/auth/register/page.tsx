@@ -1,19 +1,21 @@
 "use client"
 
 import { useState } from "react"
-import { Button } from "~/ui/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/ui/components/ui/card"
-import { Input } from "~/ui/components/ui/input"
-import { Label } from "~/ui/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/ui/components/ui/select"
-import { Checkbox } from "~/ui/components/ui/checkbox"
-import { Badge } from "~/ui/components/ui/badge"
+import { Button } from "~/ui/atom/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/ui/atom/card"
+import { Input } from "~/ui/atom/input"
+import { Label } from "~/ui/atom/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/ui/atom/select"
+import { Checkbox } from "~/ui/atom/checkbox"
+import { Badge } from "~/ui/atom/badge"
 import { Shield, ArrowLeft, Mail, Phone, Key, User, Building } from "lucide-react"
 import {Link} from "~/ui/components/link"
+import { toast } from "sonner"
+import { Toaster } from "~/ui/atom/sonner"
 
 export default function RegisterPage() {
   const [step, setStep] = useState(1)
-  const [role, setRole] = useState<"employer" | "employee" | "">("")
+  const [role, setRole] = useState<"fulltime" | "parttime" | "">("")
   const [authMethod, setAuthMethod] = useState<"email" | "phone" | "api">("email")
   const [formData, setFormData] = useState({
     email: "",
@@ -66,12 +68,12 @@ export default function RegisterPage() {
     },
     {
       icon: <Phone className="h-5 w-5" />,
-      label: <span>Phone & OTP</span>, name: "phoone"
+      label: <span>Phone & OTP</span>, name: "Phone & OTP"
+      
     },
     {
       icon: <Key className="h-5 w-5" />,
-      label: <span>API Pass</span>, name: "api",
-      enabled: true
+      label: <span>API Pass</span>, name: "API Pass",
 
     },
 
@@ -94,6 +96,7 @@ export default function RegisterPage() {
           </div>
           <p className="text-muted-foreground font-dm-sans">Create your account to get started</p>
         </div>
+        <Toaster  position="top-center" />
 
         <Card>
           <CardHeader>
@@ -112,23 +115,23 @@ export default function RegisterPage() {
             {step === 1 && (
               <div className="space-y-6">
                 <div>
-                  <Label className="text-base font-medium font-space-grotesk mb-4 block">Select Your Role</Label>
+                  <Label className="text-base font-medium font-space-grotesk mb-4 block">Primary Company Employment Type</Label>
                   <div className="grid grid-cols-2 gap-3">
                     <Button
-                      variant={role === "employer" ? "background" : "outline"}
+                      variant={role === "fulltime" ? "background" : "outline"}
                       className="h-20 flex-col space-y-2"
-                      onClick={() => setRole("employer")}
+                      onClick={() => setRole("fulltime")}
                     >
                       <Building className="h-6 w-6" />
-                      <span>Employer</span>
+                      <span>Fulltime</span>
                     </Button>
                     <Button
-                      variant={role === "employee" ? "background" : "outline"}
+                      variant={role === "parttime" ? "background" : "outline"}
                       className="h-20 flex-col space-y-2"
-                      onClick={() => setRole("employee")}
+                      onClick={() => setRole("parttime")}
                     >
                       <User className="h-6 w-6" />
-                      <span>Employee</span>
+                      <span>Parttime</span>
                     </Button>
                   </div>
                 </div>
@@ -137,11 +140,11 @@ export default function RegisterPage() {
                   <Label className="text-base font-medium font-space-grotesk mb-4 block">Authentication Method</Label>
                   <div className="space-y-3">
 
-                    {methods.filter(d => d.enabled).map(method => (
+                    {methods.map(method => (
                       <Button
                         variant={authMethod === method.name ? "background" : "outline"}
                         className="w-full justify-start space-x-3"
-                        onClick={() => setAuthMethod(method.name as any)}
+                        onClick={method.enabled ? () => setAuthMethod(method.name as any): ()=> toast.success(`${method.name} is coming soon`)}
                       >
                         {method.icon}
                         {method.label}

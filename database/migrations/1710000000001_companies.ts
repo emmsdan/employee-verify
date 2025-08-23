@@ -9,7 +9,8 @@ export default class Companies extends BaseSchema {
       table.increments('id').primary()
       table.string('name').notNullable()
       table.string('email').notNullable().unique()
-      table.string('password').notNullable()
+      table.string('primary_employment_type',).notNullable().defaultTo('fulltime')
+
       table.string('industry').nullable()
       table.integer('free_timezone_slots').notNullable().defaultTo(2)
       table.timestamp('created_at', { useTz: true })

@@ -5,7 +5,7 @@ import OtpService from '#services/otp_service'
 
 export default class AuthController {
   async register({ request, response }: HttpContext) {
-    const data = request.only(['email', 'password', 'role'])
+    const data = request.only(['email', 'password', 'company'])
     if (!['employer', 'employee'].includes(data.role)) {
       return response.badRequest({ error: 'Invalid role' })
     }
@@ -17,12 +17,11 @@ export default class AuthController {
   }
 
   async login({ auth, request, response }: HttpContext) {
-    const { email, password } = request.only(['email', 'password'])
-    const user = await User.query().where('email', email).first()
-    if (!user) return response.unauthorized({ error: 'Invalid credentials' })
-    if (!user.active) return response.forbidden({ error: 'Account not verified. Please complete OTP verification.' })
-    const token = await auth.use('api').attempt(email, password)
-    return { token }
+    const { email, password } = request.only(['email', 'password', 'apiKey'])
+    const user = await User.verifyCredentials(email, password)
+
+    await auth.use('web').login(user)
+    response.redirect('/dashboard')
   }
 
   async verifyOtp({ request, response }: HttpContext) {

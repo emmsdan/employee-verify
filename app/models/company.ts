@@ -16,7 +16,7 @@ export default class Company extends BaseModel {
   declare email: string
 
   @column()
-  declare password: string
+  declare primaryEmploymentType: string
 
   @column()
   declare industry?: string

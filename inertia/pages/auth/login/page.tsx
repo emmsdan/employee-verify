@@ -1,11 +1,11 @@
 "use client"
 
 import { useState } from "react"
-import { Button } from "~/ui/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/ui/components/ui/card"
-import { Input } from "~/ui/components/ui/input"
-import { Label } from "~/ui/components/ui/label"
-import { Checkbox } from "~/ui/components/ui/checkbox"
+import { Button } from "~/ui/atom/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/ui/atom/card"
+import { Input } from "~/ui/atom/input"
+import { Label } from "~/ui/atom/label"
+import { Checkbox } from "~/ui/atom/checkbox"
 import { Shield, ArrowLeft, Mail, Phone, Key } from "lucide-react"
 import {Link} from "~/ui/components/link"
 

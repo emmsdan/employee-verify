@@ -8,7 +8,7 @@ import {
   ToastProvider,
   ToastTitle,
   ToastViewport,
-} from "~/ui/components/ui/toast"
+} from "~/ui/atom/toast"
 
 export function Toaster() {
   const { toasts } = useToast()

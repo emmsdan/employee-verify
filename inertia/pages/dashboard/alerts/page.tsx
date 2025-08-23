@@ -1,14 +1,14 @@
 "use client"
 
 import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/ui/components/ui/card"
-import { Button } from "~/ui/components/ui/button"
-import { Badge } from "~/ui/components/ui/badge"
-import { Input } from "~/ui/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/ui/components/ui/select"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/ui/atom/card"
+import { Button } from "~/ui/atom/button"
+import { Badge } from "~/ui/atom/badge"
+import { Input } from "~/ui/atom/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/ui/atom/select"
 import { Bell, AlertTriangle, CheckCircle, Clock, Search, MoreHorizontal, Eye, Archive, Trash2 } from "lucide-react"
 import { DashboardLayout } from "~/ui/components/dashboard-layout"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "~/ui/components/ui/dropdown-menu"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "~/ui/atom/dropdown-menu"
 
 export default function AlertsPage() {
   const [searchTerm, setSearchTerm] = useState("")

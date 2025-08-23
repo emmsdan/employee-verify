@@ -20,7 +20,7 @@ const inertiaConfig = defineConfig({
   ssr: {
     enabled: true,
     entrypoint: 'inertia/app/ssr.tsx',
-    pages: ['home']
+    pages: ['home', 'dashboard']
   }
 })
 

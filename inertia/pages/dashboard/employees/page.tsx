@@ -1,14 +1,14 @@
 "use client"
 
 import { useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "~/ui/components/ui/card"
-import { Button } from "~/ui/components/ui/button"
-import { Badge } from "~/ui/components/ui/badge"
-import { Input } from "~/ui/components/ui/input"
-import { Avatar, AvatarFallback, AvatarImage } from "~/ui/components/ui/avatar"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/ui/components/ui/select"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "~/ui/components/ui/dialog"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/ui/components/ui/table"
+import { Card, CardContent, CardHeader, CardTitle } from "~/ui/atom/card"
+import { Button } from "~/ui/atom/button"
+import { Badge } from "~/ui/atom/badge"
+import { Input } from "~/ui/atom/input"
+import { Avatar, AvatarFallback, AvatarImage } from "~/ui/atom/avatar"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/ui/atom/select"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "~/ui/atom/dialog"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/ui/atom/table"
 import {
   Users,
   Search,
@@ -25,7 +25,7 @@ import {
   Eye,
 } from "lucide-react"
 import { DashboardLayout } from "~/ui/components/dashboard-layout"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "~/ui/components/ui/dropdown-menu"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "~/ui/atom/dropdown-menu"
 
 export default function EmployeesPage() {
   const [searchTerm, setSearchTerm] = useState("")

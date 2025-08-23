@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react";
-import { Button } from "~/ui/components/ui/button"
+import { Button } from "~/ui/atom/button"
 
 export default function CTASection(){
     /* CTA Section */

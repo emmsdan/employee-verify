@@ -3,9 +3,9 @@
 import type React from "react"
 
 import { useState } from "react"
-import { Button } from "~/ui/components/ui/button"
-import { Badge } from "~/ui/components/ui/badge"
-import { Avatar, AvatarFallback, AvatarImage } from "~/ui/components/ui/avatar"
+import { Button } from "~/ui/atom/button"
+import { Badge } from "~/ui/atom/badge"
+import { Avatar, AvatarFallback, AvatarImage } from "~/ui/atom/avatar"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,7 +13,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "~/ui/components/ui/dropdown-menu"
+} from "~/ui/atom/dropdown-menu"
 import {
   Shield,
   LayoutDashboard,

@@ -2,8 +2,8 @@
 
 import type React from "react"
 
-import { Button } from "~/ui/components/ui/button"
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "~/ui/components/ui/sheet"
+import { Button } from "~/ui/atom/button"
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "~/ui/atom/sheet"
 import { Menu } from 'lucide-react'
 import {Link} from "~/ui/components/link"
 

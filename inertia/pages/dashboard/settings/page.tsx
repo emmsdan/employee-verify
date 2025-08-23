@@ -1,16 +1,16 @@
 "use client"
 
 import { useState } from "react"
-import { Button } from "~/ui/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/ui/components/ui/card"
-import { Input } from "~/ui/components/ui/input"
-import { Label } from "~/ui/components/ui/label"
-import { Switch } from "~/ui/components/ui/switch"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/ui/components/ui/tabs"
-import { Badge } from "~/ui/components/ui/badge"
-import { Separator } from "~/ui/components/ui/separator"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/ui/components/ui/select"
-import { Textarea } from "~/ui/components/ui/textarea"
+import { Button } from "~/ui/atom/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/ui/atom/card"
+import { Input } from "~/ui/atom/input"
+import { Label } from "~/ui/atom/label"
+import { Switch } from "~/ui/atom/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/ui/atom/tabs"
+import { Badge } from "~/ui/atom/badge"
+import { Separator } from "~/ui/atom/separator"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/ui/atom/select"
+import { Textarea } from "~/ui/atom/textarea"
 import {
   Settings,
   Key,
