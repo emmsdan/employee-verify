@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~
 import { Checkbox } from "~/ui/atom/checkbox"
 import { Badge } from "~/ui/atom/badge"
 import { Shield, ArrowLeft, Mail, Phone, Key, User, Building } from "lucide-react"
-import {Link} from "~/ui/components/link"
+import { Link } from "~/ui/components/link"
 import { toast } from "sonner"
 import { Toaster } from "~/ui/atom/sonner"
 
@@ -69,7 +69,7 @@ export default function RegisterPage() {
     {
       icon: <Phone className="h-5 w-5" />,
       label: <span>Phone & OTP</span>, name: "Phone & OTP"
-      
+
     },
     {
       icon: <Key className="h-5 w-5" />,
@@ -96,7 +96,7 @@ export default function RegisterPage() {
           </div>
           <p className="text-muted-foreground font-dm-sans">Create your account to get started</p>
         </div>
-        <Toaster  position="top-center" />
+        <Toaster position="top-center" />
 
         <Card>
           <CardHeader>
@@ -114,6 +114,17 @@ export default function RegisterPage() {
             {/* Step 1: Role Selection */}
             {step === 1 && (
               <div className="space-y-6">
+                {(
+                  <div>
+                    <Label htmlFor="companyName">Company Name</Label>
+                    <Input
+                      id="companyName"
+                      placeholder="Your Company Inc."
+                      value={formData.companyName}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, companyName: e.target.value }))}
+                    />
+                  </div>
+                )}
                 <div>
                   <Label className="text-base font-medium font-space-grotesk mb-4 block">Primary Company Employment Type</Label>
                   <div className="grid grid-cols-2 gap-3">
@@ -144,7 +155,7 @@ export default function RegisterPage() {
                       <Button
                         variant={authMethod === method.name ? "background" : "outline"}
                         className="w-full justify-start space-x-3"
-                        onClick={method.enabled ? () => setAuthMethod(method.name as any): ()=> toast.success(`${method.name} is coming soon`)}
+                        onClick={method.enabled ? () => setAuthMethod(method.name as any) : () => toast.success(`${method.name} is coming soon`)}
                       >
                         {method.icon}
                         {method.label}
@@ -211,23 +222,11 @@ export default function RegisterPage() {
                   </div>
                 )}
 
-                {role === "employer" && (
-                  <div>
-                    <Label htmlFor="companyName">Company Name</Label>
-                    <Input
-                      id="companyName"
-                      placeholder="Your Company Inc."
-                      value={formData.companyName}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, companyName: e.target.value }))}
-                    />
-                  </div>
-                )}
-
                 <div className="flex space-x-3">
                   <Button variant="ghost" onClick={handleBack} className="flex-1 bg-transparent">
                     Back
                   </Button>
-                  <Button onClick={handleNext}  variant={'secondary'} className="flex-1">
+                  <Button onClick={handleNext} variant={'secondary'} className="flex-1">
                     Continue
                   </Button>
                 </div>
@@ -237,13 +236,13 @@ export default function RegisterPage() {
             {/* Step 3: Configuration */}
             {step === 3 && (
               <div className="space-y-6">
-                {role === "employer" && (
+                {(
                   <>
-                    <div>
+                    {!role && <div>
                       <Label>Employment Type</Label>
                       <Select
                         value={formData.employmentType}
-                        
+
                         onValueChange={(value) => setFormData((prev) => ({ ...prev, employmentType: value }))}
                       >
                         <SelectTrigger className="w-full">
@@ -257,13 +256,13 @@ export default function RegisterPage() {
                         </SelectContent>
                       </Select>
                     </div>
-
+                    }
                     <div>
                       <Label className="text-base font-medium font-space-grotesk mb-3 block">
                         Time Zones{" "}
                         <span className="text-sm text-muted-foreground">(2 free, additional cost credits)</span>
                       </Label>
-                      <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto">
+                      <div className="grid grid-cols-2 gap-2 max-h-60 overflow-y-auto">
                         {availableTimezones.map((timezone) => (
                           <div key={timezone} className="flex items-center space-x-2">
                             <Checkbox
@@ -286,7 +285,7 @@ export default function RegisterPage() {
                   </>
                 )}
 
-                {role === "employee" && (
+                {!role && (
                   <div>
                     <Label>Detection Duration</Label>
                     <Select
