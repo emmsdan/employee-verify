@@ -15,7 +15,7 @@ export default function DashboardPage(props) {
 
   const stats = {
     totalVerifications: props?.stats?.totalVerifications || 0,
-    activeEmployees: props?.stats?.activeEmployees || 0,
+    activeEmployees: props?.stats?.activeEmployments || 0,
     creditsRemaining: props?.stats?.walletBalance || 0,
     riskAlerts: props?.stats?.totalRiskAlerts || 0,
   }
@@ -79,7 +79,7 @@ export default function DashboardPage(props) {
             <CardContent>
               <div className="text-2xl font-bold">{stats.totalVerifications}</div>
               <p className="text-xs text-muted-foreground">
-                <span className="text-green-600">+12%</span> from last month
+                {/* <span className="text-green-600">+12%</span> from last month */}
               </p>
             </CardContent>
           </Card>
@@ -92,7 +92,7 @@ export default function DashboardPage(props) {
             <CardContent>
               <div className="text-2xl font-bold">{stats.activeEmployees}</div>
               <p className="text-xs text-muted-foreground">
-                <span className="text-green-600">+5</span> new this week
+                {/* <span className="text-green-600">+5</span> new this week */}
               </p>
             </CardContent>
           </Card>

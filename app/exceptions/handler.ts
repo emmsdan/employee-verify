@@ -26,6 +26,7 @@ export default class HttpExceptionHandler extends ExceptionHandler {
    * to return the HTML contents to send as a response.
    */
   protected statusPages: Record<StatusPageRange, StatusPageRenderer> = {
+    '401': (error, { inertia }) => inertia.render('errors/not_found', { error }),
     '404': (error, { inertia }) => inertia.render('errors/not_found', { error }),
     '500..599': (error, { inertia }) => inertia.render('errors/server_error', { error }),
   }
@@ -67,14 +68,14 @@ export default class HttpExceptionHandler extends ExceptionHandler {
       return
     }
 
-    if (error && error.code === 'E_UNAUTHORIZED_ACCESS') {
-      ctx.response.unauthorized({
-        tenant,
-        message: 'Unauthorized access, please login',
-        data: error,
-      })
-      return
-    }
+    // if (error && error.code === 'E_UNAUTHORIZED_ACCESS') {
+    //   ctx.response.unauthorized({
+    //     tenant,
+    //     message: 'Unauthorized access, please login',
+    //     data: error,
+    //   })
+    //   return
+    // }
     if (error instanceof bounderError.E_AUTHORIZATION_FAILURE) {
       ctx.response.forbidden({
         tenant,

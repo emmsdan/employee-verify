@@ -11,18 +11,13 @@
 import router from '@adonisjs/core/services/router'
 import { middleware } from './kernel.js'
 import "./route/auth.js"
+import "./route/employee.js"
+
 const PageController = () => import('#controllers/http/page_controller')
 
 router.group(() => {
 	router.on('/').renderInertia('page')
 })
-
-// Employee
-router.group(() => {
-	router.post('onboard', '#controllers/http/employee_controller.onboard')
-	router.put('detection-limit', '#controllers/http/employee_controller.setDetectionLimit')
-	router.get('employments', '#controllers/http/employee_controller.getEmployments')
-}).prefix('employee').use(middleware.auth())
 
 // Company
 router.group(() => {

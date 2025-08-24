@@ -8,22 +8,25 @@ export default class Employee extends BaseModel {
   declare id: number
 
   @column()
-  declare fullName: string
+  declare firstName: string
+
+  @column()
+  declare lastName: string
 
   @column()
   declare photoUrl?: string
+  
+  @column()
+  declare companyEmail: string
 
   @column()
   declare nationalIdHash: string
 
   @column()
-  declare idType: 'NIN' | 'BVN' | 'SSN' | 'OTHER'
+  declare nationalIdType: string | 'NIN' | 'BVN' | 'SSN' | 'OTHER'
 
   @column()
-  declare idCountry: string
-
-  @column()
-  declare userId?: number
+  declare meta?: Record<string, any>
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

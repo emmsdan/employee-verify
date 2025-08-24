@@ -15,6 +15,9 @@ import { NewEmployeeCard } from "~/ui/organism/new-employee-card"
 import parseCSV from "~/utils/parseCsv"
 import nationalIdTypes from "~/stores/nationalIdTypes"
 import string from '@adonisjs/core/helpers/string'
+import { $http } from "~/services/http"
+import { toast } from "~/ui/atom/use-toast"
+import navigateTo from "~/utils/router"
 
 export default function AddEmployeePage() {
   const [employees, setEmployees] = useState<any[]>([])
@@ -95,9 +98,17 @@ export default function AddEmployeePage() {
   }
 
   // Final submit handler (stub)
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     // TODO: send employees to backend
-    alert(`Submitting ${employees.length} employees!`)
+    // alert(`Submitting ${employees.length} employees!`)
+    try {
+      await $http.post('/employee/bulk', { employees })
+      toast.success(`Successfully submitted ${employees.length} employees!`)
+      navigateTo('/dashboard/employees')
+    } catch (error) {
+      console.error('Error submitting employees:', error)
+      toast.error(`${error?.response?.data?.message || "Unable to add all employees"}`)
+    }
   }
 
   const handleAddEmployee = () => {

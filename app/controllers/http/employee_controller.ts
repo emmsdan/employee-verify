@@ -5,6 +5,9 @@ import Wallet from '#models/wallet'
 import Subscription from '#models/subscription'
 import AlertService from '#services/AlertService'
 import type { HttpContext } from '@adonisjs/core/http'
+import { DateTime } from 'luxon'
+import hash from '@adonisjs/core/services/hash'
+import { bulkAddValidator } from '#validators/Employee/OnboardValidator'
 
 export default class EmployeeController {
   async onboard({ request, auth, response }: HttpContext) {
@@ -20,16 +23,16 @@ export default class EmployeeController {
       await wallet.save()
     }
     // Plan limit: only 1 onboarding per free plan
-    const onboarded = await Employee.query().where('userId', auth.user!.id).count('* as c')
-    if (onboarded[0].$extras.c >= 1 && (!subscription)) {
+    const onboarded = await Employee.query().where('company_email', auth.user!.email).count('* as c')
+    if (Number(onboarded[0]?.$extras.c || 0) >= 1 && (!subscription)) {
       return response.forbidden({ error: 'Free plan allows only 1 onboarding. Upgrade for more.' })
     }
     const employee = await Employee.create({
-      userId: auth.user!.id,
-      fullName: request.input('full_name'),
+      firstName: request.input('first_name'),
+      lastName: request.input('last_name'),
+      companyEmail: request.input('company_email'),
       nationalIdHash: request.input('national_id_hash'),
-      idType: request.input('id_type'),
-      idCountry: request.input('id_country'),
+      nationalIdType: request.input('national_id_type'),
       photoUrl: request.input('photo_url'),
     })
     // Detection window config
@@ -48,5 +51,39 @@ export default class EmployeeController {
 
   async getEmployments({ auth }: HttpContext) {
     return Employment.query().where('employee_id', auth.user!.id).preload('company')
+  }
+ 
+  
+  async bulkAdd({ request, auth }: HttpContext) {
+    const { employees } = await bulkAddValidator.validate(request.body());
+
+    await auth.user!.load('company')
+    const createdEmployees = []
+    for (const emp of employees) {
+      const nationalIdHash = await hash.make(emp.nationalId)
+      const employee = await Employee.firstOrCreate({
+        nationalIdHash,
+        nationalIdType: emp.nationalIdType,
+      },{
+        firstName: emp.firstName,
+        lastName: emp.lastName,
+        companyEmail: emp.companyEmail,
+        nationalIdHash,
+        nationalIdType: emp.nationalIdType,
+      })
+      // Create employment
+      await Employment.firstOrCreate({
+        companyId: auth.user!.companyId,
+        employeeId: employee.id,
+      },{
+        companyId: auth.user!.companyId,
+        employeeId: employee.id,
+        status: 'active',
+        startDate: DateTime.now(),
+        jobType: auth.user!.company.primaryEmploymentType || 'fulltime',
+      })
+      createdEmployees.push(employee)
+    }
+    return { success: true, count: createdEmployees.length, employees: createdEmployees }
   }
 }

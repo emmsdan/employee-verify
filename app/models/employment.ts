@@ -26,7 +26,7 @@ export default class Employment extends BaseModel {
   declare endDate?: DateTime
 
   @column()
-  declare jobType: 'fulltime' | 'parttime'
+  declare jobType?: 'fulltime' | 'parttime' | string
 
   @column()
   declare companyTimezoneId?: number
