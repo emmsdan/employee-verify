@@ -5,32 +5,34 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/ui/
 import { Button } from "~/ui/atom/button"
 import { Badge } from "~/ui/atom/badge"
 import { Users, CreditCard, Brain, Bell, Settings, Search, Plus, AlertTriangle, CheckCircle, Clock } from "lucide-react"
-import {Link} from "~/ui/components/link"
+import { Link } from "@inertiajs/react"
 import { DashboardLayout } from "~/ui/components/dashboard-layout"
 
 export default function DashboardPage(props) {
   console.log(props);
-  
+
   const [userRole] = useState<"employer" | "employee" | "admin">("employer") // This would come from auth context
 
   const stats = {
-    totalVerifications: 24,
-    activeEmployees: 156,
-    creditsRemaining: 89,
-    riskAlerts: 3,
+    totalVerifications: props?.stats?.totalVerifications || 0,
+    activeEmployees: props?.stats?.activeEmployees || 0,
+    creditsRemaining: props?.stats?.walletBalance || 0,
+    riskAlerts: props?.stats?.totalRiskAlerts || 0,
   }
 
-  const recentVerifications = [
-    { id: 1, employee: "John Doe", status: "verified", risk: "low", date: "2024-01-15" },
-    { id: 2, employee: "Jane Smith", status: "flagged", risk: "high", date: "2024-01-14" },
-    { id: 3, employee: "Mike Johnson", status: "pending", risk: "medium", date: "2024-01-14" },
-  ]
+  const recentVerifications = props?.recentVerifications || []
+  // const recentVerifications = [
+  //   { id: 1, employee: "John Doe", status: "verified", risk: "low", date: "2024-01-15" },
+  //   { id: 2, employee: "Jane Smith", status: "flagged", risk: "high", date: "2024-01-14" },
+  //   { id: 3, employee: "Mike Johnson", status: "pending", risk: "medium", date: "2024-01-14" },
+  // ]
 
-  const alerts = [
-    { id: 1, type: "warning", message: "Employee Jane Smith detected at multiple companies", time: "2 hours ago" },
-    { id: 2, type: "info", message: "New timezone verification completed", time: "4 hours ago" },
-    { id: 3, type: "success", message: "Monthly verification report ready", time: "1 day ago" },
-  ]
+  const alerts = props?.recentAlart || []
+  // const alerts = [
+  //   { id: 1, type: "warning", message: "Employee Jane Smith detected at multiple companies", time: "2 hours ago" },
+  //   { id: 2, type: "info", message: "New timezone verification completed", time: "4 hours ago" },
+  //   { id: 3, type: "success", message: "Monthly verification report ready", time: "1 day ago" },
+  // ]
 
   return (
     <DashboardLayout userRole={userRole}>
@@ -44,14 +46,24 @@ export default function DashboardPage(props) {
             </p>
           </div>
           <div className="flex items-center space-x-3">
-            <Button variant="outline" size="sm">
-              <Bell className="h-4 w-4 mr-2" />
-              Alerts
-            </Button>
+            {
+              stats.activeEmployees >= 2 && <>
+                <Button variant="destructive" size="sm">
+                  <Bell className="h-4 w-4 mr-2" />
+                  Alerts
+                </Button>
+                <Button size="sm" asChild>
+                  <Link variant={'outline'} href="/dashboard/verify">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Verify
+                  </Link>
+                </Button>
+              </>
+            }
             <Button size="sm" asChild>
-              <Link href="/dashboard/verify">
+              <Link href="/dashboard/employees/add">
                 <Plus className="h-4 w-4 mr-2" />
-                New Verification
+                Add Employee
               </Link>
             </Button>
           </div>
@@ -164,11 +176,37 @@ export default function DashboardPage(props) {
                   </div>
                 ))}
               </div>
-              <div className="mt-4">
-                <Button variant="outline" className="w-full bg-transparent" asChild>
-                  <Link href="/dashboard/verifications">View All Verifications</Link>
-                </Button>
-              </div>
+              {
+                recentVerifications?.length <= 0 ? <div className="text-center flex flex-col gap-4">
+                  <h3 className="text-2xl text-center">
+                    You don't have any verifications yet.
+                  </h3>
+                  <div>
+                    <Button size="sm" asChild>
+                      <Link href="/dashboard/employees/add">
+                        <Plus className="h-4 w-4 mr-2" />
+                        Add Employees
+                      </Link>
+                    </Button>
+                  </div>
+                  {stats.activeEmployees >= 2 && <div>
+                    <Button size="sm" asChild>
+                      <Link href="/dashboard/verify">
+                        <Plus className="h-4 w-4 mr-2" />
+                        New Verification
+                      </Link>
+                    </Button>
+                  </div>}
+                </div>
+                  :
+                  <div className="mt-4">
+                    <Link href="/dashboard/verifications">
+                      <Button variant="outline" className="w-full bg-transparent">
+                        View All Verifications
+                      </Button>
+                    </Link>
+                  </div>
+              }
             </CardContent>
           </Card>
 
@@ -194,10 +232,20 @@ export default function DashboardPage(props) {
                       </div>
                     </div>
                   ))}
+
                 </div>
-                <Button variant="outline" size="sm" className="w-full mt-4 bg-transparent" asChild>
-                  <Link href="/dashboard/alerts">View All Alerts</Link>
-                </Button>
+                {
+                  alerts?.length <= 0 ?
+                    <h3 className="text-2xl text-center">
+                      You don't have any alerts yet.
+                    </h3>
+                    :
+                    <Link href="/dashboard/alerts">
+                      <Button variant="outline" size="sm" className="w-full mt-4 bg-transparent">
+                        View All Alerts
+                      </Button>
+                    </Link>
+                }
               </CardContent>
             </Card>
 

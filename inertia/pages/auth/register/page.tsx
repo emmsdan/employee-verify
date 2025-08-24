@@ -2,7 +2,7 @@
 "use client"
 
 import { Shield, ArrowLeft } from "lucide-react"
-import { Link } from "~/ui/components/link"
+import { Link } from "@inertiajs/react"
 import { Toaster } from "~/ui/atom/sonner"
 import { RegisterForm } from "~/organisms/RegisterForm"
 

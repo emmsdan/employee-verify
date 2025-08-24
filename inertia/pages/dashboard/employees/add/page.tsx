@@ -188,6 +188,47 @@ export default function AddEmployeePage() {
               </CardContent>
             </Card>
 
+          </TabsContent>
+
+          <TabsContent value="bulk" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-space-grotesk flex items-center">
+                  <Upload className="h-5 w-5 mr-2" />
+                  Bulk Upload
+                </CardTitle>
+                <CardDescription>Upload multiple employees using a CSV template</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
+                  <Upload className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                  <h3 className="text-lg font-semibold mb-2">Upload CSV File</h3>
+                  <p className="text-muted-foreground mb-4">Drag and drop your CSV file here, or click to browse</p>                  <Button variant="outline">
+                    <FileText className="h-4 w-4 mr-2" />
+                    Choose File
+                  </Button>
+                </div>
+
+                <div className="bg-muted/50 p-4 rounded-lg">
+                  <h4 className="font-semibold mb-2">CSV Format Requirements</h4>
+                  <ul className="text-sm text-muted-foreground space-y-1">
+                    <li>• First Name (required)</li>
+                    <li>• Last Name (required)</li>
+                    <li>• Company Email (required)</li>
+                    <li>• National ID (required)</li>
+                    <li>• National ID Type (required - use values like: ssn, bvn, nin, etc.)</li>
+                  </ul>
+                </div>
+
+                <Button onClick={downloadTemplate} variant="outline" className="w-full bg-transparent">
+                  <Download className="h-4 w-4 mr-2" />
+                  Download CSV Template
+                </Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+
             {employees.length > 0 && (
               <Card>
                 <CardHeader>
@@ -222,47 +263,6 @@ export default function AddEmployeePage() {
                 </CardContent>
               </Card>
             )}
-          </TabsContent>
-
-          <TabsContent value="bulk" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="font-space-grotesk flex items-center">
-                  <Upload className="h-5 w-5 mr-2" />
-                  Bulk Upload
-                </CardTitle>
-                <CardDescription>Upload multiple employees using a CSV template</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
-                  <Upload className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                  <h3 className="text-lg font-semibold mb-2">Upload CSV File</h3>
-                  <p className="text-muted-foreground mb-4">Drag and drop your CSV file here, or click to browse</p>
-                  <Button variant="outline">
-                    <FileText className="h-4 w-4 mr-2" />
-                    Choose File
-                  </Button>
-                </div>
-
-                <div className="bg-muted/50 p-4 rounded-lg">
-                  <h4 className="font-semibold mb-2">CSV Format Requirements</h4>
-                  <ul className="text-sm text-muted-foreground space-y-1">
-                    <li>• First Name (required)</li>
-                    <li>• Last Name (required)</li>
-                    <li>• Company Email (required)</li>
-                    <li>• National ID (required)</li>
-                    <li>• National ID Type (required - use values like: ssn, bvn, nin, etc.)</li>
-                  </ul>
-                </div>
-
-                <Button onClick={downloadTemplate} variant="outline" className="w-full bg-transparent">
-                  <Download className="h-4 w-4 mr-2" />
-                  Download CSV Template
-                </Button>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
       </div>
     </DashboardLayout>
   )

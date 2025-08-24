@@ -52,7 +52,8 @@ router.group(() => {
 
 
 // Catch-all GET route for Inertia pages
-router.get('/dashboard/:id?', [PageController, 'loadDashboardPageDynamically'])
+router.get('/dashboard', [PageController, 'loadDashboardPage']).use(middleware.auth())
+router.get('/dashboard/:id', [PageController, 'loadDashboardPageDynamically'])
 .use(middleware.auth())
 
 router.get('*', [PageController, 'loadPageDynamically'])

@@ -26,6 +26,7 @@ import {
 } from "lucide-react"
 import { DashboardLayout } from "~/ui/components/dashboard-layout"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "~/ui/atom/dropdown-menu"
+import { Link } from "@inertiajs/react"
 
 export default function EmployeesPage() {
   const [searchTerm, setSearchTerm] = useState("")
@@ -164,10 +165,12 @@ export default function EmployeesPage() {
             </h1>
             <p className="text-muted-foreground mt-2">Manage and monitor your employee verification status</p>
           </div>
-          <Button className="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700">
-            <Plus className="h-4 w-4 mr-2" />
-            Add Employee
-          </Button>
+          <Link href={'/dashboard/employees/add'}>
+            <Button >
+              <Plus className="h-4 w-4 mr-2" />
+              Add Employee
+            </Button>
+          </Link>
         </div>
 
         <div className="grid md:grid-cols-4 gap-6">

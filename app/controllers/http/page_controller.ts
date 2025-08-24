@@ -1,3 +1,5 @@
+import Alert from '#models/alert'
+import Employment from '#models/employment'
 import type { HttpContext } from '@adonisjs/core/http'
 
 export default class PageController {
@@ -20,22 +22,97 @@ export default class PageController {
     }
   }
 
-  async loadDashboardPageDynamically(ctx: HttpContext){
+  async loadDashboardPageDynamically(ctx: HttpContext) {
     try {
       // Remove leading slash and trailing slash if present
       let path = ctx.request.url().replace(/^\//, '').replace(/\/$/, '')
       if (!path) path = 'dashboard' // fallback for root
-      const user = ctx.auth.user
-      user?.load('company')
-      user?.load('wallet')
-      user?.load('alerts')
+
+      // const {user, stats} = await this.dashboardPage(ctx)
 
       return await ctx.inertia.render(`${path}/page`, {
         path,
-        user: user
+
       })
     } catch (e) {
+      ctx.logger.error(e)
       return await ctx.inertia.render(`errors/not_found`)
+    }
+  }
+  async loadDashboardPage(ctx: HttpContext) {
+    try {
+      const data = await this.dashboardPage(ctx) as any
+
+      data.path = 'dashboard'
+      return await ctx.inertia.render(`dashboard/page`, data)
+    } catch (e) {
+      ctx.logger.error(e)
+      return await ctx.inertia.render(`errors/not_found`)
+    }
+  }
+
+  async dashboardPage(ctx: HttpContext) {
+    const user = ctx.auth.user
+    if (user) {
+      await user.load('company')
+      await user.load('wallet')
+    }
+
+    // Compute stats
+    let activeEmployments = 0
+    let recentVerifications: any = []
+    let recentAlerts: any = []
+    let totalVerifications = 0
+    let totalEmployees = 0
+    let totalAlerts = 0
+    let riskAlerts = 0
+    let walletBalance = user?.wallet?.balance || 0
+
+    if (user?.companyId) {
+      // Active employments: employments for this company with status 'active'
+      activeEmployments = Number((await Employment.query().where('company_id', user.companyId).where('status', 'active').count('* as total'))[0]?.$extras.total || 0)
+
+      // Verifications: employments for this company where is_verified = true
+      const verificationsData = await Employment.query()
+        .where('company_id', user.companyId)
+        .where('is_verified', true)
+        .orderBy('created_at', 'desc')
+        .paginate(0, 3)
+      const vData = verificationsData.serialize()
+      recentVerifications = vData.data
+      totalVerifications = vData.meta.total
+
+      // Total employees: unique employee_ids for this company
+      totalEmployees = Number((await Employment.query().where('company_id', user.companyId).countDistinct('employee_id as total'))[0]?.$extras.total || 0)
+
+      // Alerts: total alerts for this company
+      const alertsData = await Alert.query().where('company_id', user.companyId).paginate(0, 3)
+      const aData = alertsData.serialize()
+      totalAlerts = aData.meta.total
+      recentAlerts = aData.data
+
+      // Risk alerts: alerts for this company with type 'risk' (if such a field exists)
+      try {
+        riskAlerts = Number((await Alert.query().where('company_id', user.companyId).where('type', 'risk').count('* as total'))[0]?.$extras.total || 0)
+      } catch (e) {
+        riskAlerts = 0
+      }
+    }
+
+    const stats = {
+      activeEmployments,
+
+      totalVerifications,
+      totalEmployees,
+      walletBalance,
+      totalAlerts,
+      totalRiskAlerts: riskAlerts
+    }
+
+    return {
+      user, stats,
+      recentAlerts,
+      recentVerifications
     }
   }
 }

@@ -13,7 +13,7 @@ export default class Employment extends BaseSchema {
       table.date('start_date').notNullable()
       table.date('end_date').nullable()
       table.enu('job_type', ['fulltime', 'parttime']).notNullable()
-      table.integer('company_timezone_id').unsigned().nullable().references('id').inTable('timezones').onDelete('SET NULL')
+      table.integer('company_timezone_id').unsigned().nullable().references('id').inTable('company_timezones').onDelete('SET NULL')
       table.boolean('is_verified').notNullable().defaultTo(false)
       table.jsonb('meta').nullable()
       table.dateTime('verified_at').nullable()
