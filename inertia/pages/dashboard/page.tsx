@@ -8,7 +8,9 @@ import { Users, CreditCard, Brain, Bell, Settings, Search, Plus, AlertTriangle, 
 import {Link} from "~/ui/components/link"
 import { DashboardLayout } from "~/ui/components/dashboard-layout"
 
-export default function DashboardPage() {
+export default function DashboardPage(props) {
+  console.log(props);
+  
   const [userRole] = useState<"employer" | "employee" | "admin">("employer") // This would come from auth context
 
   const stats = {

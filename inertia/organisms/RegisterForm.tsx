@@ -6,8 +6,14 @@ import { RegisterStep2 } from "~/molecules/RegisterStep2"
 import { RegisterStep3 } from "~/molecules/RegisterStep3"
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "~/ui/atom/card"
 import { Badge } from "~/ui/atom/badge"
-import { toast } from "sonner"
+import { toast } from "~/ui/atom/use-toast"
 import { Mail, Phone, Key } from "lucide-react"
+import { $http } from "~/services/http"
+import { mapVineErrorToFormikError } from "~/utils/validator"
+import { router } from "@inertiajs/react"
+import { useSessionStorage } from "@uidotdev/usehooks";
+import { otpVerificationSessionKey } from "~/stores/session"
+import navigateTo from "~/utils/router"
 
 const initialValues = {
     email: "",
@@ -25,7 +31,7 @@ const initialValues = {
 const methods = [
     {
         icon: <Mail className="h-5 w-5" />,
-        label: <span>Email & Password</span>, 
+        label: <span>Email & Password</span>,
         name: "email",
         enabled: true
     },
@@ -36,7 +42,7 @@ const methods = [
     },
     {
         icon: <Key className="h-5 w-5" />,
-        label: <span>API Pass</span>, 
+        label: <span>API Pass</span>,
         name: "API Pass",
     },
 
@@ -45,14 +51,31 @@ const methods = [
 export function RegisterForm() {
     const [step, setStep] = useState(1)
     const [authMethod, setAuthMethod] = useState<"email" | "phone" | "api">("email")
+    const [, setOtpVerificationCount] = useSessionStorage(otpVerificationSessionKey, { email: '', type: "new" });
 
     return (
         <Formik
             initialValues={initialValues}
             validationSchema={registerValidationSchema}
-            onSubmit={(values) => {
-                console.log(values)
-                toast.success("Registration submitted! (Demo)")
+            onSubmit={async (values, { setErrors }) => {
+                try{
+                    await $http.post("/auth/register", values)
+                    toast.success("Registration Successful. Please check your email for verification.")
+
+                    setOtpVerificationCount({ email: values.email, type: "new" })
+                    navigateTo("/auth/otp");
+                } catch (error) {
+                    const {data} = error?.response?.data || {}
+                    const formikErrors = mapVineErrorToFormikError(data)
+                    setStep(2)
+                    if(formikErrors.count > 0) {
+                        setErrors(formikErrors)
+                    } else {
+                        const errorMessage = error?.response?.data?.error || "Registration failed. Please check your input."
+                        setErrors({ email: errorMessage })
+                    }
+                    toast.error("Registration failed. Please check your input.")
+                }
             }}
         >
             {({ values, setFieldValue, touched, errors, isValid, isSubmitting }) => (

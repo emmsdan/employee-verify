@@ -6,9 +6,14 @@ const shieldConfig = defineConfig({
    * to learn more
    */
   csp: {
-    enabled: false,
-    directives: {},
-    reportOnly: false,
+    enabled: true,
+    directives: {
+
+      defaultSrc: [`'self'`],
+      scriptSrc: [`'self'`],
+      fontSrc: [`'self'`]
+    },
+    reportOnly: true,
   },
 
   /**

@@ -1,5 +1,6 @@
 import type React from "react"
-import { Toaster } from "~/ui/atom/toaster"
+import { Toaster } from "sonner"
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -7,7 +8,8 @@ export default function RootLayout({
 }>) {
   return (
     <>
-    <Toaster />
+         <Toaster position="top-center" className="!bg-primary" style={{ background: 'red'}}  />
+
       {children}
     </>
   )

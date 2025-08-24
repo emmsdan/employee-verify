@@ -8,6 +8,9 @@ import { Label } from "~/ui/atom/label"
 import { Checkbox } from "~/ui/atom/checkbox"
 import { Shield, ArrowLeft, Mail, Phone, Key } from "lucide-react"
 import {Link} from "~/ui/components/link"
+import { $http } from "~/services/http"
+import { toast } from "~/ui/atom/use-toast"
+import navigateTo from "~/utils/router"
 
 export default function LoginPage() {
   const [authMethod, setAuthMethod] = useState<"email" | "phone" | "api">("email")
@@ -38,6 +41,19 @@ export default function LoginPage() {
     },
 
   ]
+
+  const handleSubmit = async () => {
+    if (formData?.password?.length < 8 || !formData.email) return;
+
+    $http.post("/auth/login", formData)
+      .then((response) => {
+        toast.success("Login Successful. Welcome back!")
+        navigateTo('/dashboard')
+      })
+      .catch((error) => {
+        toast.error("Invalid user credentials")
+      });
+  }
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
@@ -161,8 +177,8 @@ export default function LoginPage() {
               </div>
             )}
 
-            <Button className="w-full" variant={'secondary'} asChild>
-              <Link href="/dashboard">Sign In</Link>
+            <Button onClick={handleSubmit} className="w-full" variant={'secondary'}>
+              Sign In
             </Button>
           </CardContent>
         </Card>

@@ -1,18 +1,73 @@
 
 import User from '#models/user'
-import type { HttpContext } from '@adonisjs/core/http'
+import Company from '#models/company'
+import Wallet from '#models/wallet'
 import OtpService from '#services/otp_service'
+import type { HttpContext } from '@adonisjs/core/http'
+import { RegisterValidator } from '#validators/Auth/RegistrationValidator'
+import appConfig from '../../config/app.js'
+import Timezone from '#models/timezone'
 
 export default class AuthController {
+  /**
+   * @register
+   * @description Register a new user and company
+   * @requestBody {
+   *   "email": "string",
+   *   "phone": "string",
+   *   "password": "string",
+   *   "confirmPassword": "string",
+   *   "companyName": "string",
+   *   "employmentType": "fulltime|parttime",
+   *   "timezones": ["string"],
+   *   "detectionDuration": "string",
+   *   "acceptTerms": true
+   * }
+   * @responseBody 201 - { message: 'User created. Please verify OTP sent to your email.' }
+   * @responseBody 400 - { error: '...' }
+   * @responseBody 500 - { error: '...' }
+   */
   async register({ request, response }: HttpContext) {
-    const data = request.only(['email', 'password', 'company'])
-    if (!['employer', 'employee'].includes(data.role)) {
-      return response.badRequest({ error: 'Invalid role' })
+    const payload = await request.validateUsing(RegisterValidator)
+    if (!payload.acceptTerms) {
+      return response.badRequest({ error: 'You must accept the terms.' })
     }
-    // Create user as inactive until OTP verified
-    const user = await User.create({ ...data, active: false })
+
+    // Check if user already exists
+    const existingUser = await User.query().where('email', payload.email).first()
+    if (existingUser) {
+      return response.badRequest({ error: 'Email already registered.' })
+    }
+
+    // Create company
+    const company = await Company.create({
+      name: payload.companyName,
+      email: payload.email,
+      primaryEmploymentType: payload.employmentType,
+      freeTimezoneSlots: appConfig.freeTimezoneSlots,
+    })
+    // Create company wallet
+    await Wallet.create({ ownerType: 'company', ownerId: company.id, balance: appConfig.freeCredit })
+
+    // Create user (employer)
+    const user = await User.create({
+       name: payload.fullName,
+      email: payload.email,
+      password: payload.password,
+      role: 'employer',
+      active: false,
+      companyId: company.id,
+      detectionWindowDays: Number(payload.detectionDuration) * 30,
+      notifyOnVerification: true,
+      profileVisible: true,
+    })
+    // Create user wallet
+    await Wallet.create({ ownerType: 'employee', ownerId: user.id, balance: 0 })
+
+    await Timezone.createMany(payload.timezones.map((timezone) => ({ timezone, companyId: company.id, employmentTypeDefault: payload.employmentType })))
+
     // Generate and send OTP
-    await OtpService.generate(user.id, user.email)
+    await OtpService.generate(user, 'both')
     return response.created({ message: 'User created. Please verify OTP sent to your email.' })
   }
 
@@ -32,6 +87,26 @@ export default class AuthController {
     user.active = true
     await user.save()
     return { message: 'Account verified. You may now log in.' }
+  }
+
+  /**
+   * @resendOtp
+   * @description Resend OTP to user for account verification
+   * @requestBody { "email": "string" }
+   * @responseBody 200 - { message: 'OTP resent successfully.' }
+   * @responseBody 400 - { error: '...' }
+   */
+  async resendOtp({ request, response }: HttpContext) {
+    const { email } = request.only(['email'])
+    if (!email) {
+      return response.badRequest({ error: 'Email is required.' })
+    }
+    const user = await User.query().where('email', email).first()
+    if (!user) {
+      return response.badRequest({ error: 'User not found.' })
+    }
+    await OtpService.generate(user, 'both')
+    return response.ok({ message: 'OTP resent successfully.' })
   }
 
   async me({ auth }: HttpContext) {

@@ -1,13 +1,24 @@
+
 import OtpVerification from '#models/otp_verification'
 import { DateTime } from 'luxon'
 import { randomInt } from 'crypto'
+import EmailService from './email_service.js'
+import SmsService from './sms_service.js'
+import type User from '#models/user'
+import emitter from '@adonisjs/core/services/emitter'
+import { OtpChannel } from '../../types/events.js'
 
 export default class OtpService {
-  static async generate(userId: number, email: string) {
-    const otp = (randomInt(100000, 999999)).toString()
+  /**
+   * Generate and send OTP to user via email/phone/both
+   * @param user User model instance
+   * @param type 'email' | 'phone' | 'both'
+   */
+  static async generate(user: User, type: OtpChannel | OtpChannel[] = 'email') {
+    const otp = "EV" + (randomInt(100000, 999999)).toString()
     const expiresAt = DateTime.now().plus({ minutes: 10 })
-    await OtpVerification.create({ userId, email, otp, expiresAt, verified: false })
-    // TODO: send email
+    await OtpVerification.create({ userId: user.id, email: user.email, otp, expiresAt, verified: false })
+    emitter.emit('user:registered', { user, type, otp })
     return otp
   }
 

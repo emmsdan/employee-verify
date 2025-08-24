@@ -2,6 +2,7 @@
 
 // Inspired by react-hot-toast library
 import * as React from "react"
+import { ExternalToast, toast as sonnerToast, Toaster } from "sonner"
 
 import type {
   ToastActionElement,
@@ -36,21 +37,21 @@ type ActionType = typeof actionTypes
 
 type Action =
   | {
-      type: ActionType["ADD_TOAST"]
-      toast: ToasterToast
-    }
+    type: ActionType["ADD_TOAST"]
+    toast: ToasterToast
+  }
   | {
-      type: ActionType["UPDATE_TOAST"]
-      toast: Partial<ToasterToast>
-    }
+    type: ActionType["UPDATE_TOAST"]
+    toast: Partial<ToasterToast>
+  }
   | {
-      type: ActionType["DISMISS_TOAST"]
-      toastId?: ToasterToast["id"]
-    }
+    type: ActionType["DISMISS_TOAST"]
+    toastId?: ToasterToast["id"]
+  }
   | {
-      type: ActionType["REMOVE_TOAST"]
-      toastId?: ToasterToast["id"]
-    }
+    type: ActionType["REMOVE_TOAST"]
+    toastId?: ToasterToast["id"]
+  }
 
 interface State {
   toasts: ToasterToast[]
@@ -108,9 +109,9 @@ export const reducer = (state: State, action: Action): State => {
         toasts: state.toasts.map((t) =>
           t.id === toastId || toastId === undefined
             ? {
-                ...t,
-                open: false,
-              }
+              ...t,
+              open: false,
+            }
             : t
         ),
       }
@@ -190,5 +191,27 @@ function useToast() {
     dismiss: (toastId?: string) => dispatch({ type: "DISMISS_TOAST", toastId }),
   }
 }
+
+toast.success = (msg: string | React.ReactNode, props: ExternalToast={}) => {
+  sonnerToast.success(msg, {
+    className: "!bg-primary !text-white",
+    ...props
+  })
+}
+
+toast.error = (msg: string | React.ReactNode, props: ExternalToast={}) => {
+  sonnerToast.error(msg, {
+    className: "!bg-red-500 !text-white",
+    ...props
+  })
+}
+
+toast.warning = (msg: string | React.ReactNode, props: ExternalToast={}) => {
+  sonnerToast.warning(msg, {
+    className: "!bg-yellow-500 !text-black",
+    ...props
+  })
+}
+
 
 export { useToast, toast }

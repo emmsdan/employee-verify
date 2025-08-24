@@ -8,6 +8,7 @@ import { DateTime } from 'luxon'
 import hash from '@adonisjs/core/services/hash'
 import { compose } from '@adonisjs/core/helpers'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
+import Company from './company.js'
 
 const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
   uids: ['email'],
@@ -51,12 +52,27 @@ export default class User extends compose(BaseModel, AuthFinder) {
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
 
-  @hasMany(() => Employment)
+  @hasMany(() => Employment,{
+    foreignKey: 'companyId',
+    localKey: 'companyId'
+  })
   declare employments: HasMany<typeof Employment>
 
-  @hasOne(() => Wallet)
+  @hasOne(() => Wallet, {
+    foreignKey: 'ownerId',
+    localKey: 'companyId'
+  })
   declare wallet: HasOne<typeof Wallet>
 
-  @hasMany(() => Alert)
+  @hasOne(() => Company, {
+    foreignKey: 'id',
+    localKey: 'companyId'
+  })
+  declare company: HasOne<typeof Company>
+
+  @hasMany(() => Alert, {
+    foreignKey: 'companyId',
+    localKey: 'companyId'
+  })
   declare alerts: HasMany<typeof Alert>
 }

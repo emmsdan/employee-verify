@@ -1,0 +1,1 @@
+export const otpVerificationSessionKey = "$900_otp_verification"

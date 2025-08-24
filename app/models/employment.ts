@@ -17,7 +17,7 @@ export default class Employment extends BaseModel {
   declare employeeId: number
 
   @column()
-  declare status: 'active' | 'terminated'
+  declare status: 'active' | 'terminated' | 'pending'
 
   @column.date({ autoCreate: false })
   declare startDate: DateTime

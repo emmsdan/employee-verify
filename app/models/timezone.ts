@@ -3,7 +3,7 @@ import Company from './company.js'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import { DateTime } from 'luxon'
 
-export default class Timezone extends BaseModel {
+export default class CompanyTimezones extends BaseModel {
   @column({ isPrimary: true })
   declare id: number
 

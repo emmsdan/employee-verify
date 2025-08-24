@@ -3,7 +3,7 @@ import CreditTransaction from './credit_transaction.js'
 import type { HasMany } from '@adonisjs/lucid/types/relations'
 import { DateTime } from 'luxon'
 
-export default class Wallet extends BaseModel {
+export default class CreditWallet extends BaseModel {
   @column({ isPrimary: true })
   declare id: number
 

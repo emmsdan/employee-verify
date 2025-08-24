@@ -2,6 +2,7 @@ import { Field } from "formik"
 import { Input } from "~/ui/atom/input"
 import { Label } from "~/ui/atom/label"
 import { Button } from "~/ui/atom/button"
+import { router } from "@inertiajs/react"
 
 interface Props {
   authMethod: string
@@ -12,10 +13,30 @@ interface Props {
 }
 
 export function RegisterStep2({ authMethod, touched, errors, onBack, onNext }: Props) {
+
   return (
     <div className="space-y-4">
       {authMethod === "email" && (
         <>
+          <div>
+            <Label htmlFor="fullName">Full name (firstname lastname)</Label>
+            <Field name="fullName">
+              {({ field }: any) => (
+                <div>
+                  <Input
+                    {...field}
+                    id="fullName"
+                    type="text"
+                    placeholder="eg. Umola Dan"
+                    aria-invalid={!!(touched.fullName && errors.fullName)}
+                  />
+                  {touched.fullName && errors.fullName && (
+                    <div className="text-destructive text-xs mt-1">{errors.email}</div>
+                  )}
+                </div>
+              )}
+            </Field>
+          </div>
           <div>
             <Label htmlFor="email">Email Address</Label>
             <Field name="email">

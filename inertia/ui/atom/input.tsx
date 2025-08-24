@@ -4,11 +4,10 @@ import { cn } from "~/ui/lib/utils"
 import { GeneralInput } from "./input-general"
 import { InputPassword } from "./input-password"
 
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+function Input({ type, ...props }: React.ComponentProps<"input">) {
   if(type === 'password'){
     return (
       <InputPassword
-        className={className}
         {...props}
       />
     )
