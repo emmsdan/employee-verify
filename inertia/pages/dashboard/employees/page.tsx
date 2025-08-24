@@ -8,31 +8,26 @@ import { Input } from "~/ui/atom/input"
 import { Avatar, AvatarFallback, AvatarImage } from "~/ui/atom/avatar"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/ui/atom/select"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "~/ui/atom/dialog"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/ui/atom/table"
 import {
   Users,
   Search,
   Plus,
-  MoreHorizontal,
-  Mail,
-  Phone,
-  MapPin,
-  Calendar,
   Shield,
   AlertTriangle,
   Grid3X3,
-  List,
-  Eye,
-  CalendarRange
+  List
 } from "lucide-react"
+import EmployeesTable from "./EmployeesTable"
+import EmployeesCardList from "./EmployeesCardList"
 import { DashboardLayout } from "~/ui/components/dashboard-layout"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "~/ui/atom/dropdown-menu"
 import { Link } from "@inertiajs/react"
 import transformEmployee from "#inertia/utils/transformEmployee"
+import SelectedEmployeeModal from "./SelectedEmployeeModal"
 
-export default function EmployeesPage({stats, ...props}) {
+export default function EmployeesPage({ stats, ...props }) {
   console.log(props);
-  
+
   const [searchTerm, setSearchTerm] = useState("")
   const [filterStatus, setFilterStatus] = useState("all")
   const [viewMode, setViewMode] = useState<"cards" | "table">("table")
@@ -212,287 +207,18 @@ export default function EmployeesPage({stats, ...props}) {
           </CardContent>
         </Card>
 
-        {viewMode === "cards" ? (
-          <div className="grid gap-6">
-            {filteredEmployees.map((employee) => (
-              <Card
-                key={employee.id}
-                className="border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]"
-              >
-                <CardContent className="p-6">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-start gap-4">
-                      <Avatar className="h-14 w-14 ring-2 ring-emerald-100 dark:ring-emerald-900">
-                        <AvatarImage src={employee.avatar || "/placeholder.svg"} />
-                        <AvatarFallback className="bg-gradient-to-br from-emerald-500 to-teal-500 text-white font-semibold">
-                          {employee.name
-                            .split(" ")
-                            .map((n) => n[0])
-                            .join("")}
-                        </AvatarFallback>
-                      </Avatar>
+        {viewMode === "cards"
+          ? <EmployeesCardList employees={filteredEmployees} getStatusColor={getStatusColor} getRiskColor={getRiskColor} onViewEmployee={handleViewEmployee} />
+          : <EmployeesTable employees={filteredEmployees} getStatusColor={getStatusColor} getRiskColor={getRiskColor} onViewEmployee={handleViewEmployee} />
+        }
 
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-2">
-                          <h3 className="text-xl font-semibold font-space-grotesk">{employee.name}</h3>
-                          <Badge className={`${getStatusColor(employee.status)} border-0 font-medium`}>
-                            {employee.status}
-                          </Badge>
-                          <Badge className={`${getRiskColor(employee.riskLevel)} border-0 font-medium`}>
-                            {employee.riskLevel} risk
-                          </Badge>
-                        </div>
-
-                        <div className="grid md:grid-cols-2 gap-4 text-sm">
-                          <div className="space-y-3">
-                            <div className="flex items-center gap-3">
-                              <div className="p-1.5 bg-muted rounded-lg">
-                                <Mail className="h-3.5 w-3.5 text-muted-foreground" />
-                              </div>
-                              <span className="font-medium">{employee.email}</span>
-                            </div>
-                            <div className="flex items-center gap-3">
-                              <div className="p-1.5 bg-muted rounded-lg">
-                                <CalendarRange className="h-3.5 w-3.5 text-muted-foreground" />
-                              </div>
-                              <span className="font-medium ">{employee.nationalIdType?.toUpperCase()}</span>
-                            </div>
-                          </div>
-
-                          <div className="space-y-3">
-                            <div className="flex items-center gap-3">
-                              <div className="p-1.5 bg-muted rounded-lg">
-                                <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
-                              </div>
-                              <span className="font-medium">{employee.timezone}</span>
-                            </div>
-                            <div className="flex items-center gap-3">
-                              <div className="p-1.5 bg-muted rounded-lg">
-                                <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
-                              </div>
-                              <span className="font-medium">
-                                Added {new Date(employee.startDate).toLocaleDateString()}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-6 mt-4 text-xs text-muted-foreground bg-muted/30 rounded-lg p-3">
-                          <span className="font-medium">Employment: {employee.employmentType}</span>
-                          {employee.lastVerification && (
-                            <span className="font-medium">
-                              Last verified: {new Date(employee.lastVerification).toLocaleDateString()}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm" className="hover:bg-muted">
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => handleViewEmployee(employee)}>
-                          View Details
-                        </DropdownMenuItem>
-                        <DropdownMenuItem>Verify Employee</DropdownMenuItem>
-                        {/* <DropdownMenuItem>Send Alert</DropdownMenuItem>
-                        <DropdownMenuItem>Edit Information</DropdownMenuItem>
-                        <DropdownMenuItem className="text-red-600">Remove Employee</DropdownMenuItem> */}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        ) : (
-          <Card className="border-0 shadow-lg">
-            <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow className="border-b border-muted">
-                    <TableHead className="font-semibold">Employee</TableHead>
-                    <TableHead className="font-semibold">Status</TableHead>
-                    <TableHead className="font-semibold">Risk Level</TableHead>
-                    <TableHead className="font-semibold">Timezone</TableHead>
-                    <TableHead className="font-semibold">Added Date</TableHead>
-                    <TableHead className="font-semibold">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredEmployees.map((employee) => (
-                    <TableRow key={employee.id} className="hover:bg-muted/30 transition-colors">
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          <Avatar className="h-10 w-10 ring-2 ring-emerald-100 dark:ring-emerald-900">
-                            <AvatarImage src={employee.avatar || "/placeholder.svg"} />
-                            <AvatarFallback className="bg-gradient-to-br from-emerald-500 to-teal-500 text-white font-semibold text-sm">
-                              {employee.name
-                                .split(" ")
-                                .map((n: string) => n[0])
-                                .join("")}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <div className="font-semibold">{employee.name}</div>
-                            <div className="text-sm text-muted-foreground">{employee.email}</div>
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge className={`${getStatusColor(employee.status)} border-0 font-medium`}>
-                          {employee.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge className={`${getRiskColor(employee.riskLevel)} border-0 font-medium`}>
-                          {employee.riskLevel}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="font-medium">{employee.timezone}</TableCell>
-                      <TableCell className="font-medium">{new Date(employee.startDate).toLocaleDateString()}</TableCell>
-                      <TableCell>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm" className="hover:bg-muted">
-                              <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => handleViewEmployee(employee)}>
-                              <Eye className="h-4 w-4 mr-2" />
-                              View Details
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>Verify Employee</DropdownMenuItem>
-                            {/* <DropdownMenuItem>Send Alert</DropdownMenuItem>
-                            <DropdownMenuItem>Edit Information</DropdownMenuItem>
-                            <DropdownMenuItem className="text-red-600">Remove Employee</DropdownMenuItem> */}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-        )}
-
-        <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle className="text-2xl font-space-grotesk">Employee Details</DialogTitle>
-            </DialogHeader>
-            {selectedEmployee && (
-              <div className="space-y-6">
-                <div className="flex items-center gap-4">
-                  <Avatar className="h-16 w-16 ring-2 ring-emerald-100 dark:ring-emerald-900">
-                    <AvatarImage src={selectedEmployee.avatar || "/placeholder.svg"} />
-                    <AvatarFallback className="bg-gradient-to-br from-emerald-500 to-teal-500 text-white font-semibold text-lg">
-                      {selectedEmployee.name
-                        .split(" ")
-                        .map((n: string) => n[0])
-                        .join("")}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <h3 className="text-xl font-semibold font-space-grotesk">{selectedEmployee.name}</h3>
-                    <p className="text-muted-foreground">{selectedEmployee.role}</p>
-                  </div>
-                </div>
-
-                <div className="grid md:grid-cols-2 gap-6">
-                  <div className="space-y-4">
-                    <div className="bg-muted/30 rounded-lg p-4">
-                      <h4 className="font-semibold mb-2">Basic Information</h4>
-                      <div className="space-y-2 text-sm">
-                        <div>
-                          <span className="text-muted-foreground">Email:</span>{" "}
-                          <span className="font-medium">{selectedEmployee.email}</span>
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">Identity Type:</span>{" "}
-                          <span className="font-medium">{selectedEmployee.nationalIdType}</span>
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">Timezone:</span>{" "}
-                          <span className="font-medium">{selectedEmployee.timezone}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="bg-muted/30 rounded-lg p-4">
-                      <h4 className="font-semibold mb-2">Employment Details</h4>
-                      <div className="space-y-2 text-sm">
-                        <div>
-                          <span className="text-muted-foreground">Employer:</span>{" "}
-                          <span className="font-medium">{selectedEmployee.employerName}</span>
-                        </div>
-                        {/* <div>
-                          <span className="text-muted-foreground">Position:</span>{" "}
-                          <span className="font-medium">{selectedEmployee.position}</span>
-                        </div> */}
-                        <div>
-                          <span className="text-muted-foreground">Added on:</span>{" "}
-                          <span className="font-medium">
-                            {new Date(selectedEmployee.recentStartDate).toLocaleDateString()}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-4">
-                    <div className="bg-muted/30 rounded-lg p-4">
-                      <h4 className="font-semibold mb-2">Verification Status</h4>
-                      <div className="space-y-2 text-sm">
-                        <div className="flex items-center gap-2">
-                          <span className="text-muted-foreground">Status:</span>
-                          <Badge className={`${getStatusColor(selectedEmployee.status)} border-0 font-medium`}>
-                            {selectedEmployee.status}
-                          </Badge>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-muted-foreground">Risk Level:</span>
-                          <Badge className={`${getRiskColor(selectedEmployee.riskLevel)} border-0 font-medium`}>
-                            {selectedEmployee.riskLevel}
-                          </Badge>
-                        </div>
-                        {selectedEmployee.lastVerification && (
-                          <div>
-                            <span className="text-muted-foreground">Last Verified:</span>{" "}
-                            <span className="font-medium">
-                              {new Date(selectedEmployee.lastVerification).toLocaleDateString()}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="bg-muted/30 rounded-lg p-4">
-                      <h4 className="font-semibold mb-2">Employment History</h4>
-                      <div className="space-y-2 text-sm">
-                        <div>
-                          <span className="text-muted-foreground">Number of Employments:</span>{" "}
-                          <span className="font-medium">{selectedEmployee.numberOfEmployments}</span>
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">Employment Type:</span>{" "}
-                          <span className="font-medium">{selectedEmployee.employmentType}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </DialogContent>
-        </Dialog>
-
+        <SelectedEmployeeModal
+          getRiskColor={getRiskColor}
+          getStatusColor={getStatusColor}
+          isModalOpen={isModalOpen}
+          selectedEmployee={selectedEmployee}
+          setIsModalOpen={setIsModalOpen}
+        />
         {filteredEmployees.length === 0 && (
           <Card className="border-0 shadow-lg">
             <CardContent className="text-center py-12">
