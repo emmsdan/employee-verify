@@ -1,5 +1,5 @@
 import { DateTime } from 'luxon'
-import CompanyEmployee from '#models/company_employee'
+import CompanyEmployee from '#models/employment'
 import CompanyEmployeeVerification from '#models/company_employee_verification'
 import Employee from '#models/employee'
 import CreditService from '#services/credit_service'

@@ -12,7 +12,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~
 import { Search, User, Clock, AlertTriangle, CheckCircle, Brain, CreditCard, ArrowRight, Globe } from "lucide-react"
 import { DashboardLayout } from "~/ui/components/dashboard-layout"
 
-export default function VerifyEmployeePage() {
+export default function VerifyEmployeePage(
+  {user, ...props}
+) {
+  console.log(props);
+  
   const [step, setStep] = useState(1)
   const [verificationData, setVerificationData] = useState({
     firstName: "",
@@ -180,7 +184,7 @@ export default function VerifyEmployeePage() {
                     value={verificationData.nationalIdType}
                     onValueChange={(value) => setVerificationData((prev) => ({ ...prev, nationalIdType: value }))}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger className="w-full">
                       <SelectValue placeholder="Select ID type" />
                     </SelectTrigger>
                     <SelectContent>
@@ -254,10 +258,10 @@ export default function VerifyEmployeePage() {
                   <CreditCard className="h-5 w-5 text-primary" />
                   <div>
                     <p className="font-medium">Verification Cost</p>
-                    <p className="text-sm text-muted-foreground">1 credit will be deducted</p>
+                    <p className="text-sm text-muted-foreground">1 credit will be deducted per verification</p>
                   </div>
                 </div>
-                <Badge variant="secondary">89 credits remaining</Badge>
+                <Badge variant="secondary">{user.wallet.balance} credits remaining</Badge>
               </div>
 
               <Button

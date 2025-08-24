@@ -23,92 +23,23 @@ import {
   Grid3X3,
   List,
   Eye,
+  CalendarRange
 } from "lucide-react"
 import { DashboardLayout } from "~/ui/components/dashboard-layout"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "~/ui/atom/dropdown-menu"
 import { Link } from "@inertiajs/react"
+import transformEmployee from "#inertia/utils/transformEmployee"
 
-export default function EmployeesPage() {
+export default function EmployeesPage({stats, ...props}) {
+  console.log(props);
+  
   const [searchTerm, setSearchTerm] = useState("")
   const [filterStatus, setFilterStatus] = useState("all")
-  const [viewMode, setViewMode] = useState<"cards" | "table">("cards")
+  const [viewMode, setViewMode] = useState<"cards" | "table">("table")
   const [selectedEmployee, setSelectedEmployee] = useState<any>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
 
-  const employees = [
-    {
-      id: "1",
-      name: "John Doe",
-      email: "john.doe@email.com",
-      phone: "+234 801 234 5678",
-      position: "Software Engineer",
-      role: "Senior Developer",
-      startDate: "2024-01-15",
-      status: "verified",
-      riskLevel: "low",
-      timezone: "UTC+1 (Lagos)",
-      avatar: "/placeholder.svg?height=40&width=40",
-      lastVerification: "2024-01-15",
-      employmentType: "Full-time",
-      numberOfEmployments: 1,
-      employerName: "TechCorp Inc.",
-      recentStartDate: "2024-01-15",
-    },
-    {
-      id: "2",
-      name: "Sarah Johnson",
-      email: "sarah.j@email.com",
-      phone: "+234 802 345 6789",
-      position: "Product Manager",
-      role: "Senior PM",
-      startDate: "2024-01-10",
-      status: "pending",
-      riskLevel: "medium",
-      timezone: "UTC-5 (New York)",
-      avatar: "/placeholder.svg?height=40&width=40",
-      lastVerification: null,
-      employmentType: "Part-time",
-      numberOfEmployments: 2,
-      employerName: "InnovateLab",
-      recentStartDate: "2024-01-10",
-    },
-    {
-      id: "3",
-      name: "Mike Chen",
-      email: "mike.chen@email.com",
-      phone: "+234 803 456 7890",
-      position: "UI/UX Designer",
-      role: "Lead Designer",
-      startDate: "2024-01-08",
-      status: "verified",
-      riskLevel: "high",
-      timezone: "UTC+8 (Singapore)",
-      avatar: "/placeholder.svg?height=40&width=40",
-      lastVerification: "2024-01-14",
-      employmentType: "Full-time",
-      numberOfEmployments: 3,
-      employerName: "DesignStudio Pro",
-      recentStartDate: "2024-01-08",
-    },
-    {
-      id: "4",
-      name: "Lisa Wang",
-      email: "lisa.wang@email.com",
-      phone: "+234 804 567 8901",
-      position: "Data Analyst",
-      role: "Senior Analyst",
-      startDate: "2024-01-12",
-      status: "verified",
-      riskLevel: "low",
-      timezone: "UTC+1 (Lagos)",
-      avatar: "/placeholder.svg?height=40&width=40",
-      lastVerification: "2024-01-14",
-      employmentType: "Full-time",
-      numberOfEmployments: 1,
-      employerName: "DataInsights Ltd",
-      recentStartDate: "2024-01-12",
-    },
-  ]
+  const employees = props.employees.map(transformEmployee)
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -140,15 +71,15 @@ export default function EmployeesPage() {
     const matchesSearch =
       employee.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       employee.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      employee.position.toLowerCase().includes(searchTerm.toLowerCase())
+      employee.riskLevel.toLowerCase().includes(searchTerm.toLowerCase())
     const matchesStatus = filterStatus === "all" || employee.status === filterStatus
 
     return matchesSearch && matchesStatus
   })
 
-  const verifiedCount = employees.filter((emp) => emp.status === "verified").length
-  const pendingCount = employees.filter((emp) => emp.status === "pending").length
-  const highRiskCount = employees.filter((emp) => emp.riskLevel === "high").length
+  // const verifiedCount = employees.filter((emp) => emp.status === "verified").length
+  // const pendingCount = employees.filter((emp) => emp.status === "pending").length
+  // const highRiskCount = employees.filter((emp) => emp.riskLevel === "high").length
 
   const handleViewEmployee = (employee: any) => {
     setSelectedEmployee(employee)
@@ -174,44 +105,44 @@ export default function EmployeesPage() {
         </div>
 
         <div className="grid md:grid-cols-4 gap-6">
-          <Card className="border-0 shadow-lg bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950 dark:to-teal-950">
+          <Card >
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
+              <CardTitle className="text-sm font-medium">
                 Total Employees
               </CardTitle>
-              <div className="p-2 bg-emerald-100 dark:bg-emerald-900 rounded-lg">
-                <Users className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              <div className="p-2 rounded-lg">
+                <Users className="h-4 w-4" />
               </div>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-emerald-900 dark:text-emerald-100">{employees.length}</div>
-              <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1">Active employees</p>
+              <div className="text-3xl font-bold">{stats.totalEmployees}</div>
+              <p className="text-xs mt-1">{stats.activeEmployments} Active employees</p>
             </CardContent>
           </Card>
 
-          <Card className="border-0 shadow-lg bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-950 dark:to-emerald-950">
+          <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-green-700 dark:text-green-300">Verified</CardTitle>
-              <div className="p-2 bg-green-100 dark:bg-green-900 rounded-lg">
-                <Shield className="h-4 w-4 text-green-600 dark:text-green-400" />
+              <CardTitle className="text-sm font-medium">Verified</CardTitle>
+              <div className="p-2 rounded-lg">
+                <Shield className="h-4 w-4 " />
               </div>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-green-900 dark:text-green-100">{verifiedCount}</div>
-              <p className="text-xs text-green-600 dark:text-green-400 mt-1">Verification complete</p>
+              <div className="text-3xl font-bold">{stats.totalVerifications}</div>
+              <p className="text-xs mt-1">Verification complete</p>
             </CardContent>
           </Card>
 
-          <Card className="border-0 shadow-lg bg-gradient-to-br from-yellow-50 to-orange-50 dark:from-yellow-950 dark:to-orange-950">
+          <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-yellow-700 dark:text-yellow-300">Pending</CardTitle>
-              <div className="p-2 bg-yellow-100 dark:bg-yellow-900 rounded-lg">
+              <CardTitle className="text-sm font-medium">Pending</CardTitle>
+              <div className="p-2 rounded-lg">
                 <AlertTriangle className="h-4 w-4 text-yellow-600 dark:text-yellow-400" />
               </div>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-yellow-900 dark:text-yellow-100">{pendingCount}</div>
-              <p className="text-xs text-yellow-600 dark:text-yellow-400 mt-1">Awaiting verification</p>
+              <div className="text-3xl font-bold">{stats.pendingVerifications}</div>
+              <p className="text-xs mt-1">Awaiting verification</p>
             </CardContent>
           </Card>
 
@@ -223,7 +154,7 @@ export default function EmployeesPage() {
               </div>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-red-900 dark:text-red-100">{highRiskCount}</div>
+              <div className="text-3xl font-bold text-red-900 dark:text-red-100">{stats.totalRiskAlerts}</div>
               <p className="text-xs text-red-600 dark:text-red-400 mt-1">Require attention</p>
             </CardContent>
           </Card>
@@ -312,8 +243,6 @@ export default function EmployeesPage() {
                           </Badge>
                         </div>
 
-                        <p className="text-muted-foreground mb-4 font-medium">{employee.position}</p>
-
                         <div className="grid md:grid-cols-2 gap-4 text-sm">
                           <div className="space-y-3">
                             <div className="flex items-center gap-3">
@@ -324,9 +253,9 @@ export default function EmployeesPage() {
                             </div>
                             <div className="flex items-center gap-3">
                               <div className="p-1.5 bg-muted rounded-lg">
-                                <Phone className="h-3.5 w-3.5 text-muted-foreground" />
+                                <CalendarRange className="h-3.5 w-3.5 text-muted-foreground" />
                               </div>
-                              <span className="font-medium">{employee.phone}</span>
+                              <span className="font-medium ">{employee.nationalIdType?.toUpperCase()}</span>
                             </div>
                           </div>
 
@@ -342,7 +271,7 @@ export default function EmployeesPage() {
                                 <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
                               </div>
                               <span className="font-medium">
-                                Started {new Date(employee.startDate).toLocaleDateString()}
+                                Added {new Date(employee.startDate).toLocaleDateString()}
                               </span>
                             </div>
                           </div>
@@ -367,13 +296,12 @@ export default function EmployeesPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onClick={() => handleViewEmployee(employee)}>
-                          <Eye className="h-4 w-4 mr-2" />
                           View Details
                         </DropdownMenuItem>
                         <DropdownMenuItem>Verify Employee</DropdownMenuItem>
-                        <DropdownMenuItem>Send Alert</DropdownMenuItem>
+                        {/* <DropdownMenuItem>Send Alert</DropdownMenuItem>
                         <DropdownMenuItem>Edit Information</DropdownMenuItem>
-                        <DropdownMenuItem className="text-red-600">Remove Employee</DropdownMenuItem>
+                        <DropdownMenuItem className="text-red-600">Remove Employee</DropdownMenuItem> */}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
@@ -388,11 +316,10 @@ export default function EmployeesPage() {
                 <TableHeader>
                   <TableRow className="border-b border-muted">
                     <TableHead className="font-semibold">Employee</TableHead>
-                    <TableHead className="font-semibold">Position</TableHead>
                     <TableHead className="font-semibold">Status</TableHead>
                     <TableHead className="font-semibold">Risk Level</TableHead>
                     <TableHead className="font-semibold">Timezone</TableHead>
-                    <TableHead className="font-semibold">Start Date</TableHead>
+                    <TableHead className="font-semibold">Added Date</TableHead>
                     <TableHead className="font-semibold">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -416,7 +343,6 @@ export default function EmployeesPage() {
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell className="font-medium">{employee.position}</TableCell>
                       <TableCell>
                         <Badge className={`${getStatusColor(employee.status)} border-0 font-medium`}>
                           {employee.status}
@@ -442,9 +368,9 @@ export default function EmployeesPage() {
                               View Details
                             </DropdownMenuItem>
                             <DropdownMenuItem>Verify Employee</DropdownMenuItem>
-                            <DropdownMenuItem>Send Alert</DropdownMenuItem>
+                            {/* <DropdownMenuItem>Send Alert</DropdownMenuItem>
                             <DropdownMenuItem>Edit Information</DropdownMenuItem>
-                            <DropdownMenuItem className="text-red-600">Remove Employee</DropdownMenuItem>
+                            <DropdownMenuItem className="text-red-600">Remove Employee</DropdownMenuItem> */}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
@@ -489,8 +415,8 @@ export default function EmployeesPage() {
                           <span className="font-medium">{selectedEmployee.email}</span>
                         </div>
                         <div>
-                          <span className="text-muted-foreground">Phone:</span>{" "}
-                          <span className="font-medium">{selectedEmployee.phone}</span>
+                          <span className="text-muted-foreground">Identity Type:</span>{" "}
+                          <span className="font-medium">{selectedEmployee.nationalIdType}</span>
                         </div>
                         <div>
                           <span className="text-muted-foreground">Timezone:</span>{" "}
@@ -506,12 +432,12 @@ export default function EmployeesPage() {
                           <span className="text-muted-foreground">Employer:</span>{" "}
                           <span className="font-medium">{selectedEmployee.employerName}</span>
                         </div>
-                        <div>
+                        {/* <div>
                           <span className="text-muted-foreground">Position:</span>{" "}
                           <span className="font-medium">{selectedEmployee.position}</span>
-                        </div>
+                        </div> */}
                         <div>
-                          <span className="text-muted-foreground">Started:</span>{" "}
+                          <span className="text-muted-foreground">Added on:</span>{" "}
                           <span className="font-medium">
                             {new Date(selectedEmployee.recentStartDate).toLocaleDateString()}
                           </span>

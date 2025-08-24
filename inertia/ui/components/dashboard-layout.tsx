@@ -44,9 +44,9 @@ export function DashboardLayout({ children, userRole = "employer" }: DashboardLa
 
   const employerNavItems = [
     { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-    { href: "/dashboard/verify", icon: Search, label: "Verify Employee" },
     { href: "/dashboard/employees", icon: Users, label: "Employees" },
-    { href: "/dashboard/verifications", icon: UserCheck, label: "Verifications" },
+    { href: "/dashboard/verify", icon: Search, label: "Verify Employee" },
+    // { href: "/dashboard/verifications", icon: UserCheck, label: "Verifications" },
     { href: "/dashboard/wallet", icon: CreditCard, label: "Wallet & Credits" },
     { href: "/dashboard/ai-insights", icon: Brain, label: "AI Insights" },
     { href: "/dashboard/alerts", icon: Bell, label: "Alerts" },

@@ -1,7 +1,7 @@
 import { Bouncer } from '@adonisjs/bouncer'
 import User from '#models/user'
 import Company from '#models/company'
-import CompanyEmployee from '#models/company_employee'
+import CompanyEmployee from '#models/employment'
 
 export const { actions } = Bouncer
   // Admin can do anything

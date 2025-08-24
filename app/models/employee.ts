@@ -15,11 +15,11 @@ export default class Employee extends BaseModel {
 
   @column()
   declare photoUrl?: string
-  
+
   @column()
   declare companyEmail: string
 
-  @column()
+  @column({ serializeAs: null })
   declare nationalIdHash: string
 
   @column()

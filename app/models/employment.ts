@@ -5,6 +5,7 @@ import Employee from './employee.js'
 import Timezone from './timezone.js'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import { DateTime } from 'luxon'
+import Alert from './alert.js'
 
 export default class Employment extends BaseModel {
   @column({ isPrimary: true })
@@ -48,6 +49,9 @@ export default class Employment extends BaseModel {
 
   @belongsTo(() => Employee)
   declare employee: BelongsTo<typeof Employee>
+
+  @belongsTo(() => Alert, { foreignKey: 'employeeId', localKey: 'employeeId' })
+  declare alert: BelongsTo<typeof Alert>
 
   @belongsTo(() => Timezone, { foreignKey: 'companyTimezoneId' })
   declare timezone: BelongsTo<typeof Timezone>
