@@ -1,18 +1,24 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useRef } from "react"
+import * as yup from 'yup'
+import { ArrowDownCircle } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/ui/atom/card"
 import { Button } from "~/ui/atom/button"
 import { Input } from "~/ui/atom/input"
 import { Label } from "~/ui/atom/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/ui/atom/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/ui/atom/select"
-import { Badge } from "~/ui/atom/badge"
 import { Upload, UserPlus, Download, FileText, Users, Plus } from "lucide-react"
 import { DashboardLayout } from "~/ui/components/dashboard-layout"
+import { NewEmployeeCard } from "~/ui/organism/new-employee-card"
+import parseCSV from "~/utils/parseCsv"
+import nationalIdTypes from "~/stores/nationalIdTypes"
+import string from '@adonisjs/core/helpers/string'
 
 export default function AddEmployeePage() {
   const [employees, setEmployees] = useState<any[]>([])
+  const [invalidRows, setInvalidRows] = useState<any[]>([])
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -20,34 +26,79 @@ export default function AddEmployeePage() {
     nationalId: "",
     nationalIdType: "",
   })
+  const [dragActive, setDragActive] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
 
-  const nationalIdTypes = [
-    { value: "ssn", label: "Social Security Number (USA)" },
-    { value: "sin", label: "Social Insurance Number (Canada)" },
-    { value: "bvn", label: "Bank Verification Number (Nigeria)" },
-    { value: "nin", label: "National Identification Number (Nigeria)" },
-    { value: "nino", label: "National Insurance Number (UK)" },
-    { value: "cpf", label: "CPF (Brazil)" },
-    { value: "rg", label: "RG (Brazil)" },
-    { value: "aadhaar", label: "Aadhaar (India)" },
-    { value: "pan", label: "PAN Card (India)" },
-    { value: "ic", label: "Identity Card (Malaysia)" },
-    { value: "nric", label: "NRIC (Singapore)" },
-    { value: "hkid", label: "Hong Kong ID Card" },
-    { value: "rsa_id", label: "South African ID Number" },
-    { value: "kenyan_id", label: "Kenyan National ID" },
-    { value: "ghanaian_id", label: "Ghana Card" },
-    { value: "dni", label: "DNI (Argentina/Spain)" },
-    { value: "rut", label: "RUT (Chile)" },
-    { value: "cedula", label: "Cédula (Colombia/Ecuador)" },
-    { value: "curp", label: "CURP (Mexico)" },
-    { value: "rfc", label: "RFC (Mexico)" },
-    { value: "personalausweis", label: "Personalausweis (Germany)" },
-    { value: "carte_identite", label: "Carte d'Identité (France)" },
-    { value: "codice_fiscale", label: "Codice Fiscale (Italy)" },
-    { value: "bsn", label: "BSN (Netherlands)" },
-    { value: "personnummer", label: "Personnummer (Sweden)" },
-  ]
+  // Validation schema
+  const validNationalIdTypes = nationalIdTypes.map((t) => t.value)
+  const employeeSchema = yup.object({
+    firstName: yup.string().required(),
+    lastName: yup.string().required(),
+    companyEmail: yup.string().email().required().test('work-email', 'Must be a company email', (val) => val ? !/(@gmail.com|@yahoo.com|@hotmail.com|@outlook.com|@icloud.com|@aol.com|@protonmail.com|@zoho.com|@mail.com|@gmx.com|@yandex.com)$/i.test(val) : false),
+    nationalId: yup.string().required(),
+    nationalIdType: yup.string().oneOf(validNationalIdTypes, 'Invalid ID type').required(),
+  })
+
+  const handleFile = async (file?: File) => {
+    if (!file) return;
+    const reader = new FileReader()
+    reader.onload = async (event) => {
+      const text = event.target?.result as string
+      if (text) {
+        const parsed = parseCSV(text)
+        const valid: any[] = []
+        const invalid: any[] = []
+        let index = 0
+        for (const row of parsed) {
+          row.index = index
+          // convert object keys to camelCase
+          const formattedRow = Object.fromEntries(
+            Object.entries(row).map(([k, v]) => [string.camelCase(k), v])
+          )
+          try {
+            await employeeSchema.validate(formattedRow, { abortEarly: false })
+            valid.push(formattedRow)
+          } catch (err: any) {
+            invalid.push({ ...formattedRow, errors: err.errors })
+          }
+          index++
+        }
+        setEmployees((prev) => [...prev, ...valid])
+        setInvalidRows((prev) => [...prev, ...invalid])
+      }
+    }
+    reader.readAsText(file)
+  }
+  // Handle file input change
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    handleFile(file)
+  }
+
+  // Drag and drop handlers
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setDragActive(true)
+  }
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setDragActive(false)
+  }
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setDragActive(false)
+    const file = e.dataTransfer.files?.[0]
+    handleFile(file)
+  }
+
+  // Final submit handler (stub)
+  const handleSubmit = () => {
+    // TODO: send employees to backend
+    alert(`Submitting ${employees.length} employees!`)
+  }
 
   const handleAddEmployee = () => {
     if (
@@ -76,7 +127,7 @@ export default function AddEmployeePage() {
 
   const downloadTemplate = () => {
     const csvContent =
-      "First Name,Last Name,Company Email,National ID,National ID Type\nJohn,Doe,john.doe@company.com,123456789,ssn\nJane,Smith,jane.smith@company.com,987654321,bvn"
+      "First Name,Last Name,Company Email,National Id,National Id Type\nJohn,Doe,john.doe@company.com,123456789,ssn\nJane,Smith,jane.smith@company.com,987654321,bvn"
     const blob = new Blob([csvContent], { type: "text/csv" })
     const url = window.URL.createObjectURL(blob)
     const a = document.createElement("a")
@@ -158,7 +209,7 @@ export default function AddEmployeePage() {
                       value={formData.nationalIdType}
                       onValueChange={(value) => setFormData((prev) => ({ ...prev, nationalIdType: value }))}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger className="w-full">
                         <SelectValue placeholder="Select ID type" />
                       </SelectTrigger>
                       <SelectContent>
@@ -200,10 +251,25 @@ export default function AddEmployeePage() {
                 <CardDescription>Upload multiple employees using a CSV template</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
-                <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
+                <div
+                  className={`border-2 border-dashed border-border rounded-lg p-8 text-center transition-colors ${dragActive ? 'bg-muted/30 border-primary' : ''}`}
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop}
+                  onClick={() => fileInputRef.current?.click()}
+                  style={{ cursor: 'pointer' }}
+                >
+                  <input
+                    type="file"
+                    accept=".csv"
+                    ref={fileInputRef}
+                    style={{ display: 'none' }}
+                    onChange={handleFileChange}
+                  />
                   <Upload className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
                   <h3 className="text-lg font-semibold mb-2">Upload CSV File</h3>
-                  <p className="text-muted-foreground mb-4">Drag and drop your CSV file here, or click to browse</p>                  <Button variant="outline">
+                  <p className="text-muted-foreground mb-4">Drag and drop your CSV file here, or click to browse</p>
+                  <Button variant="outline" type="button">
                     <FileText className="h-4 w-4 mr-2" />
                     Choose File
                   </Button>
@@ -229,40 +295,37 @@ export default function AddEmployeePage() {
           </TabsContent>
         </Tabs>
 
-            {employees.length > 0 && (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="font-space-grotesk flex items-center">
-                    <Users className="h-5 w-5 mr-2" />
-                    Added Employees ({employees.length})
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    {employees.map((employee) => (
-                      <div
-                        key={employee.id}
-                        className="flex items-center justify-between p-3 border border-border rounded-lg"
-                      >
-                        <div>
-                          <p className="font-medium">
-                            {employee.firstName} {employee.lastName}
-                          </p>
-                          <p className="text-sm text-muted-foreground">{employee.companyEmail}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {employee.nationalIdType?.toUpperCase()}: {employee.nationalId}
-                          </p>
-                        </div>
-                        <div className="text-right">
-                          <Badge variant="secondary">{employee.status}</Badge>
-                          <p className="text-xs text-muted-foreground mt-1">Added: {employee.addedDate}</p>
-                        </div>
-                      </div>
-                    ))}
+        <NewEmployeeCard employees={employees} />
+        {invalidRows.length > 0 && (
+          <div className="mt-8">
+            <div className="flex items-center gap-2 text-destructive">
+              <ArrowDownCircle className="h-6 w-6 animate-bounce" />
+              <span className="font-semibold">Some rows could not be added:</span>
+            </div>
+            <ul className="mt-2 space-y-2">
+              {invalidRows.map((row, idx) => (
+                <li key={row.id || idx} className="bg-destructive/10 border border-destructive rounded p-3">
+                  <div className="font-mono text-xs text-destructive">
+                    Row {row.index+1}
+                    {/* {Object.entries(row).filter(([k]) => k !== 'errors').map(([k, v]) => `${k}: ${v}`).join(', ')} */}
                   </div>
-                </CardContent>
-              </Card>
-            )}
+                  <ul className="text-xs text-destructive mt-1 list-disc ml-4">
+                    {row.errors?.map((err: string, i: number) => (
+                      <li key={i}>{string.sentenceCase(err)}</li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {employees.length > 0 && (
+          <div className="flex justify-end mt-6 fixed right-20 bottom-20">
+            <Button onClick={handleSubmit} variant={'secondary'} className="w-full md:w-auto">
+              Submit All Employees
+            </Button>
+          </div>
+        )}
       </div>
     </DashboardLayout>
   )
