@@ -17,6 +17,9 @@ export default class CreditTransaction extends BaseModel {
   declare amount: number
 
   @column()
+  declare credit: number
+
+  @column()
   declare reference?: string
 
   @column()

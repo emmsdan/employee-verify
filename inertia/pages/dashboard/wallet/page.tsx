@@ -9,47 +9,104 @@ import { Badge } from "~/ui/atom/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/ui/atom/tabs"
 import { CreditCard, Plus, ArrowUpRight, ArrowDownRight, DollarSign, Wallet, History } from "lucide-react"
 import { DashboardLayout } from "~/ui/components/dashboard-layout"
+import { $http } from "#inertia/services/http"
+import { DateTime } from "luxon"
 
-export default function WalletPage() {
+const types: any = {
+  purchase: "Credit purchase",
+verification: "Employee verification",
+timezone: "Additional timezone",
+}
+export default function WalletPage(props: Record<string, any>) {
+  console.log(props);
+  
   const [topUpAmount, setTopUpAmount] = useState("")
+  const [amountToPay, setAmountToPay] = useState({ price: 0, type: "", id: '' })
 
-  const walletBalance = 89
-  const transactions = [
-    { id: 1, type: "credit", amount: 100, description: "Credit purchase", date: "2024-01-15", status: "completed" },
-    { id: 2, type: "debit", amount: 1, description: "Employee verification", date: "2024-01-15", status: "completed" },
-    { id: 3, type: "debit", amount: 2, description: "Additional timezone", date: "2024-01-14", status: "completed" },
-    { id: 4, type: "credit", amount: 50, description: "Credit purchase", date: "2024-01-14", status: "completed" },
-    { id: 5, type: "debit", amount: 1, description: "Employee verification", date: "2024-01-13", status: "completed" },
-  ]
+  const transactions = props.transactions?.map((tr: any) => ({
+    ...tr,
+    description: types?.[tr.type] || tr.description || tr.type,
+  }))
 
-  const pricingPlans = [
-    {
-      name: "Starter Pack",
-      credits: 25,
-      price: 2500, // in kobo (₦25)
-      popular: false,
-    },
-    {
-      name: "Professional Pack",
-      credits: 100,
-      price: 9000, // in kobo (₦90)
-      popular: true,
-      savings: "10% savings",
-    },
-    {
-      name: "Enterprise Pack",
-      credits: 500,
-      price: 40000, // in kobo (₦400)
-      popular: false,
-      savings: "20% savings",
-    },
-  ]
+  const pricingPlans = props.packages
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("en-NG", {
       style: "currency",
       currency: "NGN",
     }).format(amount / 100)
+  }
+  const walletBalance = new Intl.NumberFormat("en-NG").format(props.stats.walletBalance)
+  const walletBalanceUseFor = new Intl.NumberFormat("en-NG").format(props.stats.walletBalance/2)
+  const totalCredits = new Intl.NumberFormat("en-NG").format(props.stats.totalCredits)
+  const totalVerifiedCredits = new Intl.NumberFormat("en-NG").format(props.stats.totalCredits - props.stats.walletBalance)
+
+  const handleAddCredits = (plan?: any, type?: 'package' | 'subscription') => {
+    let payload
+    if (plan && type) {
+      payload = ({ price: plan.price, type, id: plan.id })
+    } else if (topUpAmount && !type) {
+      payload = ({ price: Number(topUpAmount) * 100, type: 'credit', id: '' })
+    }
+    if(payload){
+      setAmountToPay(payload)
+      handlePayStack(payload)
+    }
+  }
+
+  const handlePayStack = (payload: any) => {
+    // PayStack Inline payment integration
+    const paystackKey = props.paystackPublicKey;
+    if (!paystackKey) {
+      alert("PayStack public key not found.");
+      return;
+    }
+    // Dynamically load Paystack script if not present
+    if (!window.PaystackPop) {
+      const script = document.createElement("script");
+      script.src = "https://js.paystack.co/v1/inline.js";
+      script.async = true;
+      script.onload = () => handlePayStack(payload);
+      document.body.appendChild(script);
+      return;
+    }
+    const handler = window.PaystackPop.setup({
+      key: paystackKey,
+      email: props?.user?.email,
+      amount: payload.price, // Paystack expects kobo
+      currency: "NGN",
+      ref: `EV-${Date.now()}-${Math.floor(Math.random()*100000)}`,
+      metadata: {
+        company: props?.user?.company?.name,
+        companyId: props?.user?.company?.id,
+        plan_id: payload.id,
+        type: payload.type,
+        custom_fields: [
+          { display_name: "Type", variable_name: "type", value: payload.type },
+          { display_name: "Plan ID", variable_name: "plan_id", value: payload.id },
+          { display_name: "Company ID", variable_name: "company_id", value: props?.user?.company?.id },
+        ],
+      },
+      callback: function(response: any) {
+        console.log(response);
+
+        // Payment successful, you may want to verify on backend
+        // send reference to backend and reload if success
+        $http.post("/wallet/verify", { reference: response.reference })
+          .then(() => {
+        alert("Payment complete! Reference: " + response.reference);
+            // window.location.reload();
+          })
+          .catch((error) => {
+            console.error("Payment verification failed:", error);
+          });
+      },
+      onClose: function() {
+        // Payment modal closed
+        // Optionally notify user
+      },
+    });
+    handler.openIframe();
   }
 
   return (
@@ -70,17 +127,17 @@ export default function WalletPage() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{walletBalance}</div>
-              <p className="text-xs text-muted-foreground">Sufficient for {walletBalance} verifications</p>
+              <p className="text-xs text-muted-foreground">Sufficient for {walletBalanceUseFor} verifications</p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">This Month</CardTitle>
+              <CardTitle className="text-sm font-medium">Total Verified Credit</CardTitle>
               <ArrowDownRight className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">12</div>
+              <div className="text-2xl font-bold">{totalVerifiedCredits}</div>
               <p className="text-xs text-muted-foreground">Credits used for verifications</p>
             </CardContent>
           </Card>
@@ -91,7 +148,7 @@ export default function WalletPage() {
               <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">₦1,200</div>
+              <div className="text-2xl font-bold">{totalCredits}</div>
               <p className="text-xs text-muted-foreground">Lifetime credit purchases</p>
             </CardContent>
           </Card>
@@ -101,7 +158,7 @@ export default function WalletPage() {
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="purchase">Purchase Credits</TabsTrigger>
             <TabsTrigger value="history">Transaction History</TabsTrigger>
-            <TabsTrigger value="plans">Subscription Plans</TabsTrigger>
+            {/* <TabsTrigger value="plans">Subscription Plans</TabsTrigger> */}
           </TabsList>
 
           {/* Purchase Credits */}
@@ -128,7 +185,7 @@ export default function WalletPage() {
                           </div>
                           <div className="text-right">
                             <p className="text-lg font-bold">{formatCurrency(plan.price)}</p>
-                            <Button size="sm">Purchase</Button>
+                            <Button onClick={() => handleAddCredits(plan,'package')} size="sm">Purchase</Button>
                           </div>
                         </div>
                       </CardContent>
@@ -143,7 +200,7 @@ export default function WalletPage() {
                 <Card>
                   <CardHeader>
                     <CardTitle className="text-base">Buy Custom Credits</CardTitle>
-                    <CardDescription>Purchase any amount of credits (₦1 = 1 credit)</CardDescription>
+                    <CardDescription>Purchase any amount of credits (₦{props.pricePerCredit} = 1 credit)</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div>
@@ -156,7 +213,7 @@ export default function WalletPage() {
                         onChange={(e) => setTopUpAmount(e.target.value)}
                       />
                       {topUpAmount && (
-                        <p className="text-sm text-muted-foreground mt-1">You will receive {topUpAmount} credits</p>
+                        <p className="text-sm text-muted-foreground mt-1">You will receive {Number(topUpAmount)/props.pricePerCredit} credits</p>
                       )}
                     </div>
 
@@ -167,14 +224,14 @@ export default function WalletPage() {
                           <CreditCard className="h-4 w-4 mr-2" />
                           Credit/Debit Card
                         </Button>
-                        <Button variant="outline" className="w-full justify-start bg-transparent">
+                        {/* <Button variant="outline" className="w-full justify-start bg-transparent">
                           <DollarSign className="h-4 w-4 mr-2" />
                           Bank Transfer
-                        </Button>
+                        </Button> */}
                       </div>
                     </div>
 
-                    <Button className="w-full" disabled={!topUpAmount}>
+                    <Button className="w-full" onClick={handleAddCredits} disabled={!topUpAmount}>
                       <Plus className="h-4 w-4 mr-2" />
                       Add Credits
                     </Button>
@@ -204,10 +261,10 @@ export default function WalletPage() {
                       <div className="flex items-center space-x-4">
                         <div
                           className={`p-2 rounded-full ${
-                            transaction.type === "credit" ? "bg-green-100 text-green-600" : "bg-red-100 text-red-600"
+                            transaction.type === "purchase" ? "bg-green-100 text-green-600" : "bg-red-100 text-red-600"
                           }`}
                         >
-                          {transaction.type === "credit" ? (
+                          {transaction.type === "purchase" ? (
                             <ArrowUpRight className="h-4 w-4" />
                           ) : (
                             <ArrowDownRight className="h-4 w-4" />
@@ -215,18 +272,18 @@ export default function WalletPage() {
                         </div>
                         <div>
                           <p className="font-medium">{transaction.description}</p>
-                          <p className="text-sm text-muted-foreground">{transaction.date}</p>
+                          <p className="text-sm text-muted-foreground">{DateTime.fromISO(transaction.createdAt).toLocaleString(DateTime.DATETIME_MED)}</p>
                         </div>
                       </div>
                       <div className="text-right">
                         <p
-                          className={`font-medium ${transaction.type === "credit" ? "text-green-600" : "text-red-600"}`}
+                          className={`font-medium ${transaction.type === "purchase" ? "text-green-600" : "text-red-600"}`}
                         >
-                          {transaction.type === "credit" ? "+" : "-"}
-                          {transaction.amount} credits
+                          {transaction.type === "purchase" ? "+" : "-"}
+                          {transaction.credit} credits
                         </p>
-                        <Badge variant={transaction.status === "completed" ? "secondary" : "default"}>
-                          {transaction.status}
+                        <Badge variant={transaction.type === "purchase" ? "secondary" : "default"}>
+                          {transaction.status || transaction.type} 
                         </Badge>
                       </div>
                     </div>

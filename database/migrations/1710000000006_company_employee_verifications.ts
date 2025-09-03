@@ -7,7 +7,7 @@ export default class CompanyEmployeeVerifications extends BaseSchema {
   public async up () {
     this.schema.createTable(this.tableName, (table) => {
       table.increments('id').primary()
-      table.integer('company_employee_id').unsigned().references('company_employees.id').onDelete('CASCADE')
+      table.integer('company_employee_id').unsigned().references('employees.id').onDelete('CASCADE')
       table.boolean('is_verified').notNullable().defaultTo(false)
       table.integer('verified_by_user_id').unsigned().references('users.id').onDelete('SET NULL')
       table.timestamp('verified_at', { useTz: true }).nullable()

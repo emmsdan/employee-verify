@@ -56,6 +56,5 @@ export const middleware = router.named({
   resolveCompany: () => import('#middleware/resolve_company'),
   employerOnly: () => import('#middleware/ensure_role').then((mod) => ({ default: mod.default(['employer', 'admin']) })),
   employeeOnly: () => import('#middleware/ensure_role').then((mod) => ({ default: mod.default(['employee']) })),
-  needs1Credit: () => import('#middleware/ensure_credits').then((mod) => ({ default: mod.default(1) })),
-  needs2Credit: () => import('#middleware/ensure_credits').then((mod) => ({ default: mod.default(2) })),
+  minCredit: () => import('#middleware/ensure_credits'),
 })

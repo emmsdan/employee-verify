@@ -1,3 +1,4 @@
+import nationalIdTypes from '#inertia/stores/nationalIdTypes'
 import vine from '@vinejs/vine'
 
 export const VerifyEmploymentValidator = vine.compile(
@@ -11,5 +12,17 @@ export const VerifyEmploymentValidator = vine.compile(
     job_type: vine.enum(['fulltime', 'parttime']),
     company_timezone_id: vine.number().positive().nullable().optional(),
     start_date: vine.string().regex(/^\d{4}-\d{2}-\d{2}$/), // ISO date
+  })
+)
+
+export const BulkVerifyEmploymentValidator = vine.compile(
+  vine.object({
+    employees: vine.array(vine.object({
+      firstName: vine.string().trim().minLength(1).optional(),
+      lastName: vine.string().trim().minLength(1).optional(),
+      companyEmail: vine.string().email().optional(),
+      nationalId: vine.string().trim().optional(),
+      nationalIdType: vine.enum(nationalIdTypes.map(v => v.value)),
+    }))
   })
 )

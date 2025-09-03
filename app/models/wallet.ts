@@ -16,6 +16,9 @@ export default class CreditWallet extends BaseModel {
   @column()
   declare balance: number
 
+  @column()
+  declare totalCredits: number
+
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
 

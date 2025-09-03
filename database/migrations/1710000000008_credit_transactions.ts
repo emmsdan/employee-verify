@@ -10,6 +10,7 @@ export default class CreditTransactions extends BaseSchema {
       table.integer('wallet_id').unsigned().references('credit_wallets.id').onDelete('CASCADE')
       table.enum('type', ['purchase', 'usage', 'adjustment', 'bonus']).notNullable()
       table.integer('amount').notNullable()
+      table.integer('credit').notNullable()
       table.string('reference').nullable()
       table.jsonb('metadata').nullable()
       table.timestamp('created_at', { useTz: true })

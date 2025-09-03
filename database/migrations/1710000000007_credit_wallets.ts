@@ -10,6 +10,7 @@ export default class CreditWallets extends BaseSchema {
       table.enum('owner_type', ['company', 'employee']).notNullable()
       table.integer('owner_id').notNullable()
       table.integer('balance').notNullable().defaultTo(0)
+      table.integer('total_credits').notNullable().defaultTo(0)
       table.unique(['owner_type', 'owner_id'])
       table.timestamp('created_at', { useTz: true })
       table.timestamp('updated_at', { useTz: true })

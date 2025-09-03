@@ -8,38 +8,95 @@ import Employee from '#models/employee'
 import Employment from '#models/employment'
 import type { HttpContext } from '@adonisjs/core/http'
 import appConfig from '../../config/app.js'
-import { VerifyEmploymentValidator } from '#validators/Employment/VerifyValidator'
+import { BulkVerifyEmploymentValidator, VerifyEmploymentValidator } from '#validators/Employment/VerifyValidator'
 import VerificationService from '#services/verification_service'
 import { DateTime } from 'luxon'
 
 export default class VerificationController {
+  /**
+   * Bulk verification endpoint for multiple employees.
+   * Streams a JSON response with progress and results for each employee.
+   */
+  async verifyBulk({ request, response, auth }: HttpContext) {
+    const { employees: bulkRows } = await request.validateUsing(BulkVerifyEmploymentValidator)
+
+    // 2. Prepare streaming response
+    response.response.setHeader('Content-Type', 'application/json; charset=utf-8');
+    response.response.setHeader('Transfer-Encoding', 'chunked');
+    response.response.flushHeaders && response.response.flushHeaders();
+
+    // 3. Simulate streaming progress (replace with real logic as needed)
+    let progress = 0;
+    const total = bulkRows.length;
+    const employees: any[] = [];
+    for (let i = 0; i < total; i++) {
+      const row = bulkRows[i];
+      // Simulate processing delay (remove in production)
+      await new Promise((r) => setTimeout(r, 100));
+      // Simulate findings and companies (replace with real logic)
+      const findings = [
+        { type: "multipleEmployment", value: true },
+        { type: "timezoneOverlap", value: true },
+        { type: "recentJobStart", value: true },
+      ];
+      const companies = [
+        { name: "TechCorp Inc.", timezone: "UTC-5 (EST)", startDate: "2024-01-10" },
+        { name: "Digital Solutions Ltd.", timezone: "UTC-5 (EST)", startDate: "2024-01-08" },
+      ];
+      employees.push({
+        firstName: row.firstName,
+        lastName: row.lastName,
+        employeeEmail: row.employeeEmail,
+        employeeId: row.employeeId,
+        nationalId: row.nationalId,
+        status: "flagged",
+        riskScore: 85,
+        findings,
+        companies,
+      });
+      progress = Math.round(((i + 1) / total) * 100);
+      // Stream partial progress (optional, for real-time UI)
+      const chunk = JSON.stringify({
+        data: {
+          status: progress === 100 ? "completed" : "in_progress",
+          employees,
+          aiInsights: {
+            riskLevel: "High",
+            attentionDivision: "Likely",
+            recommendations: [
+              "Schedule immediate performance review",
+              "Multiple of your employees are flagged for review. this could be a sign of poor hiring practices",
+              "Clarify employment terms and expectations",
+              "Monitor productivity metrics closely",
+            ],
+          },
+          steps: [
+            { label: "Checking employment records", status: "completed" },
+            { label: "Analyzing timezone overlaps", status: "completed" },
+            { label: "Cross-referencing company databases", status: "completed" },
+            { label: "Generating AI insights", status: "completed" },
+          ],
+          progress,
+        },
+      }) + "\n";
+      response.response.write(chunk);
+    }
+    // End stream
+    response.response.end();
+    return;
+  }
   async requestVerification({ request, auth, response }: HttpContext) {
     // 1. Validate payload using validator
     const payload = await request.validateUsing(VerifyEmploymentValidator)
-    
 
     // 2. Plan/credit check
     const companyId = auth.user?.companyId
     if (!companyId) {
       return response.unauthorized({ error: 'No company context for user.' })
     }
-    const wallet = await Wallet.query().where({ ownerType: 'company', ownerId: companyId }).first()
-    const subscription = await Subscription.query().where({ ownerType: 'company', ownerId: companyId, status: 'active' }).first()
-    const verificationFee = appConfig.feePerVerification
-    if (!subscription) {
-      if (!wallet || wallet.balance < verificationFee) {
-        return response.paymentRequired({ error: 'Insufficient credits or active subscription required.' })
-      }
-      wallet.balance -= verificationFee
-      await wallet.save()
-    }
-    // Free plan: 1 verification/month
-    if (!subscription) {
-      const thisMonth = new Date().getMonth()
-      const verifications = await EmploymentVerification.query().where('companyId', companyId).whereRaw('extract(month from created_at) = ?', [thisMonth + 1]).count('* as c')
-      if (verifications[0].$extras.c >= 1) {
-        return response.forbidden({ error: 'Free plan allows only 1 verification per month.' })
-      }
+    const canVerify = await this.canUserVerify(companyId + "" as string)
+    if (canVerify?.error) {
+      return response.paymentRequired({ error: canVerify?.error })
     }
 
     // 3. Find employee by id, or add as new employee for this company
@@ -147,5 +204,26 @@ export default class VerificationController {
 
   async checkStatus({ params }: HttpContext) {
     return await EmploymentVerification.findOrFail(params.id)
+  }
+
+  async canUserVerify(companyId: string){
+    const wallet = await Wallet.query().where({ ownerType: 'company', ownerId: companyId }).first()
+    const subscription = await Subscription.query().where({ ownerType: 'company', ownerId: companyId, status: 'active' }).first()
+    const verificationFee = appConfig.feePerVerification
+    if (!subscription) {
+      if (!wallet || wallet.balance < verificationFee) {
+        return { error: 'Insufficient credits or active subscription required.', status: 'payment_required' }
+      }
+      wallet.balance -= verificationFee
+      await wallet.save()
+    }
+    
+    if (!subscription) {
+      const thisMonth = new Date().getMonth()
+      const verifications = await EmploymentVerification.query().where('companyId', companyId).whereRaw('extract(month from created_at) = ?', [thisMonth + 1]).count('* as c')
+      if (verifications[0].$extras.c >= 1) {
+        return ({ error: 'Free plan allows only 1 verification per month.', status: 'payment_required' })
+      }
+    }
   }
 }

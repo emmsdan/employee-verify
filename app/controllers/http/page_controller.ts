@@ -1,6 +1,9 @@
 import Alert from '#models/alert'
 import Employment from '#models/employment'
 import type { HttpContext } from '@adonisjs/core/http'
+import appConfig from '../../config/app.js'
+import env from '#start/env'
+import CreditTransaction from '#models/credit_transaction'
 
 export default class PageController {
   /**
@@ -29,7 +32,6 @@ export default class PageController {
   }
 
   async loadDashboardPageDynamically(ctx: HttpContext) {
-    try {
       // Remove leading slash and trailing slash if present
       let path = ctx.request.url().replace(/^\//, '').replace(/\/$/, '')
       if (!path) path = 'dashboard' // fallback for root
@@ -43,10 +45,6 @@ export default class PageController {
         path,
         user
       })
-    } catch (e) {
-      ctx.logger.error(e)
-      return await ctx.inertia.render(`errors/not_found`)
-    }
   }
   async loadDashboardPage(ctx: HttpContext) {
     try {
@@ -59,19 +57,28 @@ export default class PageController {
       return await ctx.inertia.render(`errors/not_found`)
     }
   }
+  async loadDashboardWalletPage(ctx: HttpContext) {
+      const data = await this.dashboardPage(ctx) as any
+
+      data.path = 'dashboard/wallet'
+      data.packages = appConfig.creditPackages
+      data.pricePerCredit = appConfig.pricePerCredit
+      data.paystackPublicKey = env.get('PAYSTACK_PUBLIC_KEY')
+      data.transactions = await this.getUserTransactions(data.user.wallet.id)
+      return await ctx.inertia.render(`dashboard/wallet/page`, data)
+  }
+  
   async loadEmployeesPage(ctx: HttpContext) {
-    try {
       const data = await this.employeesDashboardPage(ctx) as any
 
       data.path = 'dashboard/employees'
       return await ctx.inertia.render(`dashboard/employees/page`, data)
-    } catch (e) {
-      ctx.logger.error(e)
-      return await ctx.inertia.render(`errors/not_found`)
-    }
+    
   }
 
-  async dashboardPage(ctx: HttpContext) {
+  async dashboardPage(ctx: HttpContext,) {
+    await ctx.auth.authenticate()
+
     const user = ctx.auth.user
     if (user) {
       await user.load('company')
@@ -87,6 +94,7 @@ export default class PageController {
     let totalAlerts = 0
     let riskAlerts = 0
     let walletBalance = user?.wallet?.balance || 0
+    let totalCredits = user?.wallet?.totalCredits || 0
 
     if (user?.companyId) {
       // Active employments: employments for this company with status 'active'
@@ -126,11 +134,13 @@ export default class PageController {
       totalEmployees,
       walletBalance,
       totalAlerts,
-      totalRiskAlerts: riskAlerts
+      totalRiskAlerts: riskAlerts,
+      totalCredits
     }
 
     return {
-      user, stats,
+      user, 
+      stats,
       recentAlerts,
       recentVerifications
     }
@@ -206,5 +216,14 @@ export default class PageController {
       recentAlerts,
       employees
     }
+  }
+
+  async getUserTransactions(walletId: string){
+    const transactions = await CreditTransaction.query()
+    .where('wallet_id', walletId)
+    .select('id', 'amount', 'created_at', 'credit', 'reference', 'type')
+    .orderBy('created_at', 'desc')
+    .limit(30)
+    return transactions
   }
 }

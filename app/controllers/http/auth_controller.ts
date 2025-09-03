@@ -47,7 +47,12 @@ export default class AuthController {
       freeTimezoneSlots: appConfig.freeTimezoneSlots,
     })
     // Create company wallet
-    await Wallet.create({ ownerType: 'company', ownerId: company.id, balance: appConfig.freeCredit })
+    await Wallet.create({ 
+      ownerType: 'company', 
+      ownerId: company.id,
+       balance: appConfig.freeCredit,
+       totalCredits: appConfig.freeCredit,
+      })
 
     // Create user (employer)
     const user = await User.create({

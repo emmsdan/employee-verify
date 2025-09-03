@@ -3,11 +3,15 @@ import { Button } from "~/ui/atom/button";
 import { Progress } from "~/ui/atom/progress";
 import { Search, CheckCircle, Clock } from "lucide-react";
 import React, { useEffect } from "react";
+import { $http } from "#inertia/services/http";
 
 // Always send bulkRows as payload, even for single form
 // Simulate streaming API call
 async function fakeVerify({ bulkRows, setVerificationResult, setIsVerifying, setStep }: any) {
   setIsVerifying(true);
+  const { data } = await $http.post("/employee/verify", { employees: bulkRows })
+    console.log({ data });
+
   // Simulate API call delay
   setTimeout(() => {
     setVerificationResult({
@@ -43,7 +47,12 @@ async function fakeVerify({ bulkRows, setVerificationResult, setIsVerifying, set
     setVerificationResult({
       data: {
         status: "completed",
-        employees: bulkRows?.map((row: any) => ({ ...row, 
+        employees: bulkRows?.map((row: any) => ({
+            firstName: row.firstName,
+            lastName: row.lastName,
+            employeeEmail: row.employeeEmail,
+            employeeId: row.employeeId,
+            nationalId: row.nationalId,
             status: "flagged|pending|cleared",
             riskScore: 85,
             findings: [
