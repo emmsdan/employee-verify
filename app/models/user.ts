@@ -9,6 +9,7 @@ import hash from '@adonisjs/core/services/hash'
 import { compose } from '@adonisjs/core/helpers'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 import Company from './company.js'
+import CompanyTimezones from './timezone.js'
 
 const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
   uids: ['email'],
@@ -75,4 +76,10 @@ export default class User extends compose(BaseModel, AuthFinder) {
     localKey: 'companyId'
   })
   declare alerts: HasMany<typeof Alert>
+
+  @hasMany(() => CompanyTimezones, {
+    foreignKey: 'companyId',
+    localKey: 'companyId'
+  })
+  declare timezones: HasMany<typeof CompanyTimezones>
 }

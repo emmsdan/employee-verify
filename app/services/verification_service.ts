@@ -1,8 +1,7 @@
 import { DateTime } from 'luxon'
 import CompanyEmployee from '#models/employment'
-import CompanyEmployeeVerification from '#models/company_employee_verification'
+// import CompanyEmployeeVerification from '#models/company_employee_verification'
 import Employee from '#models/employee'
-import CreditService from '#services/credit_service'
 import AlertService from '#services/alert_service'
 
 export default class VerificationService {
@@ -19,9 +18,7 @@ export default class VerificationService {
     companyTimezoneId?: number | null
     startDate: string
   }) {
-    // 1) Credits for verification initiation
-    await CreditService.spend('company', companyId, 2, { action: 'verify_employment', employeeId })
-
+    
     const employee = await Employee.findOrFail(employeeId)
     const start = DateTime.fromISO(startDate)
     const twoMonthsAgo = DateTime.now().minus({ months: 2 })
@@ -49,9 +46,14 @@ export default class VerificationService {
     }
 
     // 4) Create/Upsert employment
-    const ce = await CompanyEmployee.firstOrCreate(
+    const ce = await CompanyEmployee.updateOrCreate(
       { companyId, employeeId, status: 'active' },
-      { startDate: start.toISODate()!, jobType, companyTimezoneId: companyTimezoneId ?? null, isVerified: false }
+      { 
+        startDate: start.toISODate()!, 
+        jobType, 
+        companyTimezoneId: companyTimezoneId || undefined, 
+        isVerified: false 
+      }
     )
 
     // 5) Verify & audit
@@ -59,13 +61,13 @@ export default class VerificationService {
     ce.verifiedAt = DateTime.now()
     await ce.save()
 
-    await CompanyEmployeeVerification.create({
-      companyEmployeeId: ce.id,
-      isVerified: true,
-      verifiedByUserId: null,
-      verifiedAt: DateTime.now(),
-      notes: 'Auto-verified via API',
-    })
+    // await CompanyEmployeeVerification.create({
+    //   companyEmployeeId: ce.id,
+    //   isVerified: true,
+    //   verifiedByUserId: null,
+    //   verifiedAt: DateTime.now(),
+    //   notes: 'Auto-verified via API',
+    // })
 
     // 6) Notify employee + current company
     await Promise.all([

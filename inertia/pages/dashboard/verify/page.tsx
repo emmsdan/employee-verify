@@ -320,8 +320,7 @@ export default function VerifyEmployeePage(
                       !verificationData.firstName ||
                       !verificationData.lastName ||
                       !verificationData.nationalIdType ||
-                      !verificationData.nationalId ||
-                      !verificationData.employerEmail
+                      !verificationData.nationalId 
                     }
                   >
                     Start Verification
