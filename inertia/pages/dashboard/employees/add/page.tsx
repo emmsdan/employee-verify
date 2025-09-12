@@ -104,7 +104,7 @@ export default function AddEmployeePage() {
     try {
       await $http.post('/employee/bulk', { employees })
       toast.success(`Successfully submitted ${employees.length} employees!`)
-      navigateTo('/dashboard/employees')
+      // navigateTo('/dashboard/employees')
     } catch (error) {
       console.error('Error submitting employees:', error)
       toast.error(`${error?.response?.data?.message || "Unable to add all employees"}`)

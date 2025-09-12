@@ -11,6 +11,8 @@ import appConfig from '../../config/app.js'
 import { BulkVerifyEmploymentValidator, VerifyEmploymentValidator } from '#validators/Employment/VerifyValidator'
 import VerificationService from '#services/verification_service'
 import { DateTime } from 'luxon'
+import hash from '@adonisjs/core/services/hash'
+import crypto from 'node:crypto'
 
 export default class VerificationController {
   /**
@@ -20,67 +22,81 @@ export default class VerificationController {
   async verifyBulk({ request, response, auth }: HttpContext) {
     const { employees: bulkRows } = await request.validateUsing(BulkVerifyEmploymentValidator)
 
-    // 2. Prepare streaming response
-    response.response.setHeader('Content-Type', 'application/json; charset=utf-8');
+    // 2. Prepare streaming response (use NDJSON for compatibility)
+    response.response.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
     response.response.setHeader('Transfer-Encoding', 'chunked');
     response.response.flushHeaders && response.response.flushHeaders();
 
+    const sendBatch = (data: any) => {
+      // Write each JSON object as a single line (NDJSON)
+      response.response.write(JSON.stringify({ data }) + '\n');
+    }
     // 3. Simulate streaming progress (replace with real logic as needed)
     let progress = 0;
+    const companyId = auth.user?.companyId as any
     const total = bulkRows.length;
     const employees: any[] = [];
+    const steps = [
+      { label: "Checking employment records", status: "in_progress" },
+      { label: "Analyzing timezone overlaps", status: "pending" },
+      { label: "Cross-referencing company databases", status: "pending" },
+      { label: "Generating AI insights", status: "pending" },
+    ]
+    const updateProgress = (index: number, status: string) => {
+      steps[index].status = status;
+      progress = Math.round((((index + 1) - 0.4) / total) * 100);
+      sendBatch({
+        steps,
+        progress,
+      });
+    }
+    let count = 0
     for (let i = 0; i < total; i++) {
       const row = bulkRows[i];
-      // Simulate processing delay (remove in production)
-      await new Promise((r) => setTimeout(r, 100));
-      // Simulate findings and companies (replace with real logic)
-      const findings = [
-        { type: "multipleEmployment", value: true },
-        { type: "timezoneOverlap", value: true },
-        { type: "recentJobStart", value: true },
-      ];
-      const companies = [
-        { name: "TechCorp Inc.", timezone: "UTC-5 (EST)", startDate: "2024-01-10" },
-        { name: "Digital Solutions Ltd.", timezone: "UTC-5 (EST)", startDate: "2024-01-08" },
-      ];
+      updateProgress(count, 'in_progress');
+      try{
+
+      const hash = crypto.createHash('sha256').update(row.nationalId).digest('hex');
+
+      // get employee by hash value
+      const verificationStatus = await VerificationService.verifyEmployment({
+      companyId,
+      employeeHash: hash,
+      jobType: auth.user?.company?.primaryEmploymentType as any,
+      startDate: row.startDate as any,
+    })
+      // TODO: find where this current employee has multipleEmployment, timezoneOverlap and recentJobStart
+      const findings = verificationStatus.findings; // TODO: auto fill findings with { type: "multipleEmployment", value: true }, { type: "timezoneOverlap", value: true }, { type: "recentJobStart", value: true },
+
+      const companies = verificationStatus.companies; // TODO: fill companies with relevant data. name, timezone and startDate
+
+      const status = findings.some((f) => f.value) ? 'flagged' : 'clear' // TODO: update status to handle proper checks
+      const riskScore = 0; //TODO: Simple risk scoring based on findings
+
       employees.push({
         firstName: row.firstName,
         lastName: row.lastName,
-        employeeEmail: row.employeeEmail,
-        employeeId: row.employeeId,
-        nationalId: row.nationalId,
-        status: "flagged",
-        riskScore: 85,
+        employeeEmail: verificationStatus.employee.companyEmail,
+        employeeId: verificationStatus.employee.id,
+        nationalId: hash,
+        status,
+        riskScore,
         findings,
         companies,
       });
-      progress = Math.round(((i + 1) / total) * 100);
-      // Stream partial progress (optional, for real-time UI)
-      const chunk = JSON.stringify({
-        data: {
-          status: progress === 100 ? "completed" : "in_progress",
-          employees,
-          aiInsights: {
-            riskLevel: "High",
-            attentionDivision: "Likely",
-            recommendations: [
-              "Schedule immediate performance review",
-              "Multiple of your employees are flagged for review. this could be a sign of poor hiring practices",
-              "Clarify employment terms and expectations",
-              "Monitor productivity metrics closely",
-            ],
-          },
-          steps: [
-            { label: "Checking employment records", status: "completed" },
-            { label: "Analyzing timezone overlaps", status: "completed" },
-            { label: "Cross-referencing company databases", status: "completed" },
-            { label: "Generating AI insights", status: "completed" },
-          ],
-          progress,
-        },
-      }) + "\n";
-      response.response.write(chunk);
+      } catch (error) {
+        console.error('Error verifying employee:', error);
+      }
+      updateProgress(count, 'completed');
+      if(count < (steps.length - 1)) {
+        count++
+      }
     }
+    sendBatch({
+      steps,
+      progress: 100,
+      employees,
+    });
     // End stream
     response.response.end();
     return;
@@ -99,45 +115,7 @@ export default class VerificationController {
       return response.paymentRequired({ error: canVerify?.error })
     }
 
-    // 3. Find employee by id, or add as new employee for this company
-    let employee = await Employee.find(payload.employee_id)
-    if (!employee) {
-      // Add as new employee for this company
-      employee = await Employee.create({
-        id: payload.employee_id,
-        firstName: payload.first_name || '',
-        lastName: payload.last_name || '',
-        companyEmail: payload.company_email || '',
-        nationalIdType: payload.national_id_type || '',
-        nationalIdHash: payload.national_id_hash || '',
-      })
-      // Also create employment record for this company
-      await Employment.create({
-        companyId,
-        employeeId: employee.id,
-        status: 'active',
-        startDate: DateTime.fromISO(payload.start_date),
-        jobType: payload.job_type,
-        isVerified: false,
-      })
-    }
-
-    // 4. Check if employee belongs to this company
-    let employment = await Employment.query()
-      .where('employee_id', employee.id)
-      .where('company_id', companyId)
-      .first()
-    if (!employment) {
-      // Add employment for this company
-      employment = await Employment.create({
-        companyId,
-        employeeId: employee.id,
-        status: 'active',
-        startDate: DateTime.fromISO(payload.start_date),
-        jobType: payload.job_type,
-        isVerified: false,
-      })
-    }
+    const { employment, employee } = await this.getEmploymentRequest(companyId, payload)
 
     // 5. Use VerificationService.verifyEmployment
     const verificationStatus = await VerificationService.verifyEmployment({
@@ -206,7 +184,7 @@ export default class VerificationController {
     return await EmploymentVerification.findOrFail(params.id)
   }
 
-  async canUserVerify(companyId: string){
+  async canUserVerify(companyId: string) {
     const wallet = await Wallet.query().where({ ownerType: 'company', ownerId: companyId }).first()
     const subscription = await Subscription.query().where({ ownerType: 'company', ownerId: companyId, status: 'active' }).first()
     const verificationFee = appConfig.feePerVerification
@@ -217,7 +195,7 @@ export default class VerificationController {
       wallet.balance -= verificationFee
       await wallet.save()
     }
-    
+
     if (!subscription) {
       const thisMonth = new Date().getMonth()
       const verifications = await EmploymentVerification.query().where('companyId', companyId).whereRaw('extract(month from created_at) = ?', [thisMonth + 1]).count('* as c')
@@ -225,5 +203,50 @@ export default class VerificationController {
         return ({ error: 'Free plan allows only 1 verification per month.', status: 'payment_required' })
       }
     }
+  }
+
+  async getEmploymentRequest(companyId: Employee['id'], payload: any) {
+
+    // 3. Find employee by id, or add as new employee for this company
+    let employee = await Employee.find(payload.employeeId)
+    if (!employee) {
+      const nationalIdHash = crypto.createHash('sha256').update(payload.nationalId).digest('hex');
+      employee = await Employee.create({
+        id: payload.employeeId,
+        firstName: payload.firstName || '',
+        lastName: payload.lastName || '',
+        companyEmail: payload.companyEmail || '',
+        nationalIdType: payload.nationalIdType || '',
+        nationalIdHash: nationalIdHash || '',
+      })
+      // Also create employment record for this company
+      await Employment.create({
+        companyId,
+        employeeId: employee.id,
+        status: 'active',
+        startDate: DateTime.fromISO(payload.startDate),
+        jobType: payload.jobType,
+        isVerified: false,
+      })
+    }
+
+    // 4. Check if employee belongs to this company
+    let employment = await Employment.query()
+      .where('employee_id', employee.id)
+      .where('company_id', companyId)
+      .first()
+    if (!employment) {
+      // Add employment for this company
+      employment = await Employment.create({
+        companyId,
+        employeeId: employee.id,
+        status: 'active',
+        startDate: DateTime.fromISO(payload.startDate),
+        jobType: payload.jobType,
+        isVerified: false,
+      })
+    }
+
+    return { employment, employee }
   }
 }

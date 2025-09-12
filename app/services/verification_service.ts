@@ -1,80 +1,71 @@
 import { DateTime } from 'luxon'
 import CompanyEmployee from '#models/employment'
-// import CompanyEmployeeVerification from '#models/company_employee_verification'
 import Employee from '#models/employee'
 import AlertService from '#services/alert_service'
+import CompanyTimezones from '#models/timezone'
+import EmploymentVerification from '#models/employment_verification'
 
 export default class VerificationService {
   static async verifyEmployment({
     companyId,
-    employeeId, // db employee.id
+    employeeHash, // db employee.id
     jobType, // 'fulltime' | 'parttime'
-    companyTimezoneId,
     startDate, // ISO date
   }: {
     companyId: number
-    employeeId: number
+    employeeHash: string
     jobType: 'fulltime'|'parttime'
-    companyTimezoneId?: number | null
     startDate: string
   }) {
-    
-    const employee = await Employee.findOrFail(employeeId)
+
+    const employee = await Employee.findByOrFail('nationalIdHash', employeeHash)
     const start = DateTime.fromISO(startDate)
     const twoMonthsAgo = DateTime.now().minus({ months: 2 })
+    let findings = []
 
     // 2) Enforce 2-month window
     if (start > twoMonthsAgo) {
       await AlertService.toCompany(companyId, 'employment_status_alert', { reason: 'within_2months', employeeId }, employee.id)
-      return { ok: false, code: 'WITHIN_2_MONTHS' }
+      findings.push({ type: 'recentJobStart', value: true })
     }
 
     // 3) Check other active employments
-    const otherActive = await CompanyEmployee.query()
+    const companies = await CompanyEmployee.query()
       .where('employeeId', employee.id)
       .andWhere('companyId', '!=', companyId)
       .andWhere('status', 'active')
 
-    if (jobType === 'fulltime' && otherActive.length) {
+    if (jobType === 'fulltime' && companies.length) {
       // alert both companies and employee
       await Promise.all([
         AlertService.toCompany(companyId, 'duplicate_employment_detected', { employeeId }),
-        ...otherActive.map((e) => AlertService.toCompany(e.companyId, 'duplicate_employment_detected', { employeeId })),
-        AlertService.toEmployee(employee.id, 'duplicate_employment_detected', { companies: [companyId, ...otherActive.map(e => e.companyId)] }),
+        ...companies.map((e) => AlertService.toCompany(e.companyId, 'duplicate_employment_detected', { employeeId })),
+        AlertService.toEmployee(employee.id, 'duplicate_employment_detected', { companies: [companyId, ...companies.map(e => e.companyId)] }),
       ])
-      return { ok: false, code: 'ACTIVE_ELSEWHERE' }
+      findings.push({ type: 'multipleEmployment', value: true })
     }
+    // 4) Check additional
 
-    // 4) Create/Upsert employment
-    const ce = await CompanyEmployee.updateOrCreate(
-      { companyId, employeeId, status: 'active' },
-      { 
-        startDate: start.toISODate()!, 
-        jobType, 
-        companyTimezoneId: companyTimezoneId || undefined, 
-        isVerified: false 
-      }
-    )
 
     // 5) Verify & audit
-    ce.isVerified = true
-    ce.verifiedAt = DateTime.now()
-    await ce.save()
+    const verificationResults = findings.map((finding) => ({
+      companyId,
+      employeeId: employee.id,
+      ...finding,
+    }))
 
-    // await CompanyEmployeeVerification.create({
-    //   companyEmployeeId: ce.id,
-    //   isVerified: true,
-    //   verifiedByUserId: null,
-    //   verifiedAt: DateTime.now(),
-    //   notes: 'Auto-verified via API',
-    // })
+    const result = await EmploymentVerification.create({
+      companyId,
+      userId: employee.id,
+      result: findings.find(f => f.type === 'multipleEmployment') ? 'multi_employment' : findings.find(f => f.type === 'recentJobStart') ? 'within_2months' : 'clear',
+    })
 
     // 6) Notify employee + current company
     await Promise.all([
       AlertService.toEmployee(employee.id, 'employee_verified', { companyId }),
-      AlertService.toCompany(companyId, 'employee_verified', { employeeId }),
+      AlertService.toCompany(companyId, 'employee_verified', { employeeId: employee.id }),
     ])
 
-    return { ok: true, employmentId: ce.id }
+    return { ok: true, result, findings: verificationResults, companies, employee}
   }
 }

@@ -10,6 +10,8 @@ router.group(() => {
 	router.get('employments', [EmployeeController, 'getEmployments'])
 	router.post('bulk', [EmployeeController, 'bulkAdd'])
 	router.post('verify', [VerificationController, 'verifyBulk']).middleware([middleware.minCredit({ 
-		credit: 2
+		credit: 2,
+		objectKey: 'employee',
+		bySize: true
 	})])
 }).prefix('api/employee').use(middleware.auth())

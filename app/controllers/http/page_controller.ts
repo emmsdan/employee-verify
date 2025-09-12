@@ -17,14 +17,8 @@ export default class PageController {
       // Remove leading slash and trailing slash if present
       let path = request.url().replace(/^\//, '').replace(/\/$/, '')
       if (!path) path = 'page' // fallback for root
-      const user = auth.user
-      if (user) {
-        await user.load('company')
-        await user.load('wallet')
-      }
       return await inertia.render(`${path}/page`, {
         path,
-        user
       })
     } catch (e) {
       return await inertia.render(`errors/not_found`)

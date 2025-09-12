@@ -13,3 +13,19 @@ export const RegisterValidator = vine.compile(
         confirmPassword: vine.string().minLength(8).sameAs('password'),
     })
 )
+
+export const ForgotPasswordValidator = vine.compile(
+    vine.object({
+        email: vine.string().email(),
+        phone: vine.string().minLength(10).maxLength(15).optional(),
+    })
+)
+
+export const ResetPasswordValidator = vine.compile(
+    vine.object({
+        email: vine.string().email(),
+        phone: vine.string().minLength(10).maxLength(15).optional(),
+        otp: vine.string().minLength(6),
+        password: vine.string().minLength(8).regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d@#$@.\-!%*?&]{8,}$/),
+    })
+)

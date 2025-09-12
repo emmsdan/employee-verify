@@ -8,6 +8,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import { DateTime } from 'luxon'
 import hash from '@adonisjs/core/services/hash'
 import { bulkAddValidator } from '#validators/Employee/OnboardValidator'
+import crypto from 'node:crypto'
 
 export default class EmployeeController {
   async onboard({ request, auth, response }: HttpContext) {
@@ -60,7 +61,8 @@ export default class EmployeeController {
     await auth.user!.load('company')
     const createdEmployees = []
     for (const emp of employees) {
-      const nationalIdHash = await hash.make(emp.nationalId)
+      const nationalIdHash = crypto.createHash('sha256').update(emp.nationalId).digest('hex');
+      
       const employee = await Employee.firstOrCreate({
         nationalIdHash,
         nationalIdType: emp.nationalIdType,

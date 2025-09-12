@@ -6,89 +6,58 @@ import React, { useEffect } from "react";
 import { $http } from "#inertia/services/http";
 
 // Always send bulkRows as payload, even for single form
-// Simulate streaming API call
-async function fakeVerify({ bulkRows, setVerificationResult, setIsVerifying, setStep }: any) {
+// Stream API call using fetch and NDJSON
+async function streamVerifyApi({ bulkRows, setVerificationResult, setIsVerifying, setStep }: any) {
   setIsVerifying(true);
-  const { data } = await $http.post("/employee/verify", { employees: bulkRows })
-    console.log({ data });
-
-  // Simulate API call delay
-  setTimeout(() => {
-    setVerificationResult({
-      data: {
-        status: "in_progress",
-        steps: [
-          { label: "Checking employment records", status: "completed" },
-          { label: "Analyzing timezone overlaps", status: "pending" },
-          { label: "Cross-referencing company databases", status: "pending" },
-          { label: "Generating AI insights", status: "pending" },
-        ],
-        progress: 10
+  try {
+      // Get CSRF token from cookie (AdonisJS default: XSRF-TOKEN or XSRF-TOKEN)
+      function getCookie(name: string) {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop()?.split(';').shift();
       }
-    });
-    console.log('progress: 10')
-  }, 3000);
-  setTimeout(() => {
-    setVerificationResult({
-      data: {
-        status: "in_progress",
-        steps: [
-          { label: "Checking employment records", status: "completed" },
-          { label: "Analyzing timezone overlaps", status: "completed" },
-          { label: "Cross-referencing company databases", status: "pending" },
-          { label: "Generating AI insights", status: "pending" },
-        ],
-        progress: 70
-      }
-    });
-    console.log('Verifying progress... 70')
-  }, 6000);
-  setTimeout(() => {
-    setVerificationResult({
-      data: {
-        status: "completed",
-        employees: bulkRows?.map((row: any) => ({
-            firstName: row.firstName,
-            lastName: row.lastName,
-            employeeEmail: row.employeeEmail,
-            employeeId: row.employeeId,
-            nationalId: row.nationalId,
-            status: "flagged|pending|cleared",
-            riskScore: 85,
-            findings: [
-          { type: "multipleEmployment", value: true },
-          { type: "timezoneOverlap", value: true },
-          { type: "recentJobStart", value: true },
-        ],
-        companies: [
-          { name: "TechCorp Inc.", timezone: "UTC-5 (EST)", startDate: "2024-01-10" },
-          { name: "Digital Solutions Ltd.", timezone: "UTC-5 (EST)", startDate: "2024-01-08" },
-        ],
-         })),
-        aiInsights: {
-          riskLevel: "High",
-          attentionDivision: "Likely",
-          recommendations: [
-            "Schedule immediate performance review",
-            "Multiple of your employees are flagged for review. this could be a sign of poor hiring practices",
-            "Clarify employment terms and expectations",
-            "Monitor productivity metrics closely",
-          ],
+      const csrfToken = getCookie('XSRF-TOKEN');
+      const res = await fetch("/api/employee/verify", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/x-ndjson",
+          ...(csrfToken ? { 'X-XSRF-TOKEN': decodeURIComponent(csrfToken) } : {}),
         },
-        steps: [
-          { label: "Checking employment records", status: "completed" },
-          { label: "Analyzing timezone overlaps", status: "completed" },
-          { label: "Cross-referencing company databases", status: "completed" },
-          { label: "Generating AI insights", status: "completed" },
-        ],
-        progress: 100
-      }
+        body: JSON.stringify({ employees: bulkRows }),
+        credentials: "include", // Send cookies (CSRF, session, etc)
     });
-    console.log('Verifying progress... 100')
-
+    if (!res.body) throw new Error("No response body");
+    const reader = res.body.getReader();
+    let buffer = "";
+    let done = false;
+    while (!done) {
+      const { value, done: doneReading } = await reader.read();
+      done = doneReading;
+      if (value) {
+        buffer += new TextDecoder().decode(value);
+        let lines = buffer.split("\n");
+        buffer = lines.pop() || "";
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          try {
+            const json = JSON.parse(line);
+            setVerificationResult(json);
+            // Optionally, check for completion and move to next step
+            if (json?.data?.progress >= 100) {
+              setIsVerifying(false);
+              setStep(3);
+            }
+          } catch (e) {
+            // Ignore parse errors for incomplete lines
+          }
+        }
+      }
+    }
+  } catch (err) {
     setIsVerifying(false);
-    setStep(3);
-  }, 30000);
+    // Optionally, show error to user
+  }
 }
 
 export default function StepTwo({
@@ -103,7 +72,7 @@ export default function StepTwo({
   verificationResult
 }: any) {
   // Optionally, trigger verification on mount for streaming
-  useEffect(() => { fakeVerify({ verificationData, bulkRows, setVerificationResult, setIsVerifying, setStep }); }, []);
+  useEffect(() => { streamVerifyApi({ verificationData, bulkRows, setVerificationResult, setIsVerifying, setStep }); }, []);
 
   return (
     <Card>
@@ -135,7 +104,7 @@ export default function StepTwo({
           <p className="text-sm text-muted-foreground">This usually takes 30-60 seconds. Please wait...</p>
         </div>
         <Button
-          onClick={() => fakeVerify({ bulkRows, setVerificationResult, setIsVerifying, setStep })}
+          onClick={() => streamVerifyApi({ bulkRows, setVerificationResult, setIsVerifying, setStep })}
           disabled={isVerifying}
           className="w-full"
         >

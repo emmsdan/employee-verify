@@ -14,11 +14,11 @@ export default class OtpService {
    * @param user User model instance
    * @param type 'email' | 'phone' | 'both'
    */
-  static async generate(user: User, type: OtpChannel | OtpChannel[] = 'email') {
+  static async generate(user: User, type: OtpChannel | OtpChannel[] = 'email', action?: string) {
     const otp = "EV" + (randomInt(100000, 999999)).toString()
     const expiresAt = DateTime.now().plus({ minutes: 10 })
     await OtpVerification.create({ userId: user.id, email: user.email, otp, expiresAt, verified: false })
-    emitter.emit('user:registered', { user, type, otp })
+    emitter.emit('user:registered', { user, type, otp, action })
     return otp
   }
 

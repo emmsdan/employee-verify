@@ -1,17 +1,18 @@
 import EmailService from "#services/email_service";
 import SmsService from "#services/sms_service";
-import { UserRegisteredEvent } from "../../types/events.js"
+import { UserChangedPasswordEvent, UserRegisteredEvent } from "../../types/events.js"
 
 export default class SendVerificationEmail {
+    getChannels(type:UserRegisteredEvent['type'] ){
+        const channels = Array.isArray(type) ? type : [type];
+        return new Set(channels);
+    }
    async handle(data: UserRegisteredEvent) {
-        // Normalize to array
-        const channels = Array.isArray(data.type) ? data.type : [data.type];
-        const uniqueChannels = new Set(channels);
-
+        const channels = this.getChannels(data.type)
         // Collect all send operations
         const tasks: Promise<any>[] = [];
 
-        for (const channel of uniqueChannels) {
+        for (const channel of channels) {
             if (channel === 'email' || channel === 'both') {
                 tasks.push(EmailService.sendVerificationEmail(data.user, data.otp));
             }
@@ -22,6 +23,17 @@ export default class SendVerificationEmail {
         }
 
         // Run all in parallel
+        await Promise.all(tasks);
+    }
+
+    async changePassword(data: UserChangedPasswordEvent){
+        const channels = this.getChannels(data.type ?? 'email')
+        const tasks: Promise<any>[] = [];
+        for (const channel of channels) {
+            if (channel === 'email' || channel === 'both') {
+                tasks.push(EmailService.changePassword(data.user));
+            }
+        }
         await Promise.all(tasks);
     }
 }

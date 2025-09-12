@@ -28,24 +28,14 @@ export default class EnsureCreditsMiddleware {
         if (!wallet || wallet.balance < verificationFee) {
           return ctx.response.paymentRequired({ 
             error:
-            `Insufficient credits or active subscription required. You need ${verificationFee - (wallet?.balance ?? 0)} more credits.`, 
+            `Insufficient credits or active subscription. You need ${verificationFee - (wallet?.balance ?? 0)} more credits.`, 
             status: 'payment_required',
             wallet
            })
         }
-        wallet.balance -= verificationFee
-        await wallet.save()
-      }
-
-      if (!subscription) {
-        const thisMonth = new Date().getMonth()
-        const verifications = await EmploymentVerification.query().where('companyId', companyId).whereRaw('extract(month from created_at) = ?', [thisMonth + 1]).count('* as c')
-        if (verifications[0].$extras.c >= 1) {
-          return ctx.response.paymentRequired({ error: 'Free plan allows only 1 verification per month.', status: 'payment_required' })
-        }
       }
       if (!wallet || wallet.balance < min)
-        return ctx.response.paymentRequired({ error: 'INSUFFICIENT_CREDITS' })
+        return ctx.response.paymentRequired({ error: 'Insufficient credits or active subscription.' })
       await next()
     }
 }

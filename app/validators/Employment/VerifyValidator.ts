@@ -18,10 +18,11 @@ export const VerifyEmploymentValidator = vine.compile(
 export const BulkVerifyEmploymentValidator = vine.compile(
   vine.object({
     employees: vine.array(vine.object({
-      firstName: vine.string().trim().minLength(1).optional(),
-      lastName: vine.string().trim().minLength(1).optional(),
+      firstName: vine.string().trim().minLength(1),
+      lastName: vine.string().trim().minLength(1),
       companyEmail: vine.string().email().optional(),
-      nationalId: vine.string().trim().optional(),
+      startDate: vine.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), // ISO date
+      nationalId: vine.string().trim(),
       nationalIdType: vine.enum(nationalIdTypes.map(v => v.value)),
     }))
   })
