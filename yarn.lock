@@ -253,23 +253,23 @@
     abstract-logging "^2.0.1"
     pino "^9.6.0"
 
-"@adonisjs/lucid@^21.6.1":
-  version "21.8.0"
-  resolved "https://registry.yarnpkg.com/@adonisjs/lucid/-/lucid-21.8.0.tgz#9aecbc5e05cd276149545c11b4dcd881a8bd2a30"
-  integrity sha512-AgS3l/J70q0K1ZTAbNVQTZuQWvCDwnj6a2rXCFu/aYRtIdbnGPLV0kIQ76WbdtlstUnKj8GFY/JNwok1TuTVVg==
+"@adonisjs/lucid@^21.8.2":
+  version "21.8.2"
+  resolved "https://registry.yarnpkg.com/@adonisjs/lucid/-/lucid-21.8.2.tgz#c6cd2902b0c928f61de0a7681f098daf667ef801"
+  integrity sha512-+ocmllAr77cc7EgQoDQokNpB3lz1Rmw0olcNtx7TbR8TeCAiegDAkNe1HylKzNOGX+i0kvb0FeOvSlZ9N0GmXQ==
   dependencies:
     "@adonisjs/presets" "^2.6.4"
     "@faker-js/faker" "^9.9.0"
-    "@poppinss/hooks" "^7.2.6"
-    "@poppinss/macroable" "^1.0.5"
-    "@poppinss/utils" "^6.10.0"
+    "@poppinss/hooks" "^7.3.0"
+    "@poppinss/macroable" "^1.1.0"
+    "@poppinss/utils" "^6.10.1"
     fast-deep-equal "^3.1.3"
     igniculus "^1.5.0"
     kleur "^4.1.5"
     knex "^3.1.0"
     knex-dynamic-connection "^3.2.0"
     pretty-hrtime "^1.0.3"
-    qs "^6.14.0"
+    qs "^6.14.1"
     slash "^5.1.0"
     tarn "^3.0.2"
 
@@ -1703,20 +1703,20 @@
   resolved "https://registry.yarnpkg.com/@poppinss/exception/-/exception-1.2.2.tgz#8d30d42e126c54fe84e997433e4dcac610090743"
   integrity sha512-m7bpKCD4QMlFCjA/nKTs23fuvoVFoA83brRKmObCUNmi/9tVu8Ve3w4YQAnJu4q3Tjf5fr685HYIC/IA2zHRSg==
 
-"@poppinss/hooks@^7.2.3", "@poppinss/hooks@^7.2.4", "@poppinss/hooks@^7.2.5", "@poppinss/hooks@^7.2.6":
-  version "7.2.6"
-  resolved "https://registry.yarnpkg.com/@poppinss/hooks/-/hooks-7.2.6.tgz#b70b7a5c5e0560ef16d6c03182e5d4d4d2f26837"
-  integrity sha512-+bZhb1CrIvhgnypjE0W/NZVkRnRDZL37HDDI6zvIo8h3PVs1lKj5Dyl54V/EpU6SFSZAS5dilgZ0V7zhjyJMgA==
+"@poppinss/hooks@^7.2.3", "@poppinss/hooks@^7.2.4", "@poppinss/hooks@^7.2.5", "@poppinss/hooks@^7.2.6", "@poppinss/hooks@^7.3.0":
+  version "7.3.0"
+  resolved "https://registry.yarnpkg.com/@poppinss/hooks/-/hooks-7.3.0.tgz#763b45cc421df49a033509a373167a554bda1c65"
+  integrity sha512-/H35z/bWqHg7085QOxWUDYMidx6Kl6b8kIyzIXlRYzWvsk1xm9hQOlXWdWEYch+Gmn8eL7tThx59MBj8BLxDrQ==
 
 "@poppinss/inspect@^1.0.1":
   version "1.0.1"
   resolved "https://registry.yarnpkg.com/@poppinss/inspect/-/inspect-1.0.1.tgz#b03df9c1204ee72e3b9dbd5c34029c39475fb21d"
   integrity sha512-kLeEaBSGhlleyYvKc7c9s3uE6xv7cwyulE0EgHf4jU/CL96h0yC4mkdw1wvC1l1PYYQozCGy46FwMBAAMOobCA==
 
-"@poppinss/macroable@^1.0.1", "@poppinss/macroable@^1.0.3", "@poppinss/macroable@^1.0.4", "@poppinss/macroable@^1.0.5":
-  version "1.0.5"
-  resolved "https://registry.yarnpkg.com/@poppinss/macroable/-/macroable-1.0.5.tgz#ef9de0dd164f392b38ba509fa040799a33d781e9"
-  integrity sha512-6u61y1HHd090MEk1Av0/1btDmm2Hh/+XoJj+HgFYRh9koUPI822ybJbwLHuqjLNCiY+o1gRykg2igEqOf/VBZw==
+"@poppinss/macroable@^1.0.1", "@poppinss/macroable@^1.0.3", "@poppinss/macroable@^1.0.4", "@poppinss/macroable@^1.0.5", "@poppinss/macroable@^1.1.0":
+  version "1.1.0"
+  resolved "https://registry.yarnpkg.com/@poppinss/macroable/-/macroable-1.1.0.tgz#5f102a8aef29b5bd5c1da718948235f15f9dcd54"
+  integrity sha512-y/YKzZDuG8XrpXpM7Z1RdQpiIc0MAKyva24Ux1PB4aI7RiSI/79K8JVDcdyubriTm7vJ1LhFs8CrZpmPnx/8Pw==
 
 "@poppinss/matchit@^3.1.2":
   version "3.2.0"
@@ -1773,7 +1773,7 @@
   resolved "https://registry.yarnpkg.com/@poppinss/types/-/types-1.1.0.tgz#86c11b6531d647d5136aa18c31bc899f171b90dd"
   integrity sha512-EJVSxmoU2VO2z9rYc2fvrsYVO5mt/FGjdIShk6tVAFD4G+QBcs6gAYKQa+gvIu87J8YgUYVBYTfi/FnDzdfveg==
 
-"@poppinss/utils@^6.10.0", "@poppinss/utils@^6.7.2", "@poppinss/utils@^6.7.3", "@poppinss/utils@^6.8.3", "@poppinss/utils@^6.9.2", "@poppinss/utils@^6.9.3", "@poppinss/utils@^6.9.4":
+"@poppinss/utils@^6.10.0", "@poppinss/utils@^6.10.1", "@poppinss/utils@^6.7.2", "@poppinss/utils@^6.7.3", "@poppinss/utils@^6.8.3", "@poppinss/utils@^6.9.2", "@poppinss/utils@^6.9.3", "@poppinss/utils@^6.9.4":
   version "6.10.1"
   resolved "https://registry.yarnpkg.com/@poppinss/utils/-/utils-6.10.1.tgz#7513ca1759407100f87c6bc830cfb24938c145e7"
   integrity sha512-da+MMyeXhBaKtxQiWPfy7+056wk3lVIhioJnXHXkJ2/OHDaZfFcyKHNl1R06sdYO8lIRXcXdoZ6LO2ARmkAREA==
@@ -6447,10 +6447,10 @@ punycode@^2.1.0:
   resolved "https://registry.yarnpkg.com/punycode/-/punycode-2.3.1.tgz#027422e2faec0b25e1549c3e1bd8309b9133b6e5"
   integrity sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==
 
-qs@^6.14.0, qs@^6.9.0:
-  version "6.14.0"
-  resolved "https://registry.yarnpkg.com/qs/-/qs-6.14.0.tgz#c63fa40680d2c5c941412a0e899c89af60c0a930"
-  integrity sha512-YWWTjgABSKcvs/nWBi9PycY/JiPJqOD4JA6o9Sej2AtvSGarXxKC3OQSk4pAarbdQlKAh5D4FCQkJNkW+GAn3w==
+qs@^6.14.0, qs@^6.14.1, qs@^6.9.0:
+  version "6.14.1"
+  resolved "https://registry.yarnpkg.com/qs/-/qs-6.14.1.tgz#a41d85b9d3902f31d27861790506294881871159"
+  integrity sha512-4EK3+xJl8Ts67nLYNwqw/dsFVnCf+qR7RgXSK9jEEm9unao3njwMDdmsdvoKBKHzxd7tCYz5e5M+SnMjdtXGQQ==
   dependencies:
     side-channel "^1.1.0"
 
